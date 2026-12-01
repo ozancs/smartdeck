@@ -1,0 +1,16 @@
+{
+  "name": "SmartDeck Klipper \u2014 MaTouch7-1024x600",
+  "version": "3.0-moonraker-dev8",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "KLIPPER_ESP32_SCREEN.ino.merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
