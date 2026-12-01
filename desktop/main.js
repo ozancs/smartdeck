@@ -122,7 +122,7 @@ ipcMain.handle('app:getAssetPath', () => {
 // ============================================================================
 
 
-const iconPath = path.join(__dirname, 'icon.ico');
+const iconPath = path.join(__dirname, process.platform === 'darwin' ? 'tray.png' : 'icon.ico');
 
 let mainWindow;
 let tray = null;
@@ -379,6 +379,11 @@ if (!gotTheLock) return;
   // Scan installed Windows applications via PowerShell
   ipcMain.handle('app:scanInstalledApps', async () => {
     // UTF-8 output için PowerShell ayarları
+    if (process.platform === 'darwin') {
+      const folders = ['/Applications', '/System/Applications', path.join(app.getPath('home'), 'Applications')];
+      return folders.flatMap(folder => fs.existsSync(folder) ? fs.readdirSync(folder)
+        .filter(name => name.endsWith('.app')).map(name => ({N: name.slice(0,-4), P: path.join(folder,name)})) : []);
+    }
     const psCommand = "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;$ErrorActionPreference='SilentlyContinue';$W=New-Object -ComObject WScript.Shell;Get-ChildItem -Path([Environment]::GetFolderPath('CommonStartMenu')),([Environment]::GetFolderPath('StartMenu')) -Recurse -Include *.lnk|ForEach-Object{$t=$W.CreateShortcut($_).TargetPath;if($t.EndsWith('.exe')){[PSCustomObject]@{N=$_.BaseName;P=$t}}}|Sort-Object -Property N -Unique|ConvertTo-Json -Compress";
 
     return new Promise((resolve) => {
@@ -400,6 +405,9 @@ if (!gotTheLock) return;
     });
   });
   ipcMain.handle('system:listSerialPorts', async () => {
+    if (process.platform === 'darwin') {
+      return fs.readdirSync('/dev').filter(name => /^cu\.(usb|wch|SLAB|serial)/i.test(name)).map(name => '/dev/' + name).sort();
+    }
     return new Promise((resolve) => {
       const cmd = 'powershell "[System.IO.Ports.SerialPort]::GetPortNames()"';
       exec(cmd, (error, stdout, stderr) => {
@@ -416,12 +424,12 @@ if (!gotTheLock) return;
   });
   // Flash firmware to ESP32 device
   ipcMain.on('app:flashFirmware', (event, port, modelFolder) => {
-    const esptoolPath = path.join(getAssetPath(), 'tools', 'esptool.exe');
+    const esptoolPath = path.join(getAssetPath(), 'tools', process.platform === 'darwin' ? 'esptool' : 'esptool.exe');
     let board;
     try {
       const boards = JSON.parse(fs.readFileSync(path.join(getAssetPath(), 'firmware', 'boards.json'), 'utf8'));
       board = boards.find(item => item.folder && item.folder === modelFolder);
-      if (!board || !/^COM[1-9]\d*$/i.test(port)) throw new Error('Select a supported board and COM port.');
+      if (!board || !(process.platform === 'darwin' ? /^\/dev\/cu\.(usb|wch|SLAB|serial)[\w.-]*$/i : /^COM[1-9]\d*$/i).test(port)) throw new Error('Select a supported board and serial port.');
     } catch (error) {
       event.reply('flash-log', error.message + '\n');
       event.reply('flash-complete', false);
@@ -641,7 +649,7 @@ if (!gotTheLock) return;
       if (!activeWin) {
         return { success: false, title: "", error: "active-win not loaded yet" };
       }
-      const result = await activeWin();
+      const result = await activeWin(process.platform === 'darwin' ? {accessibilityPermission:false, screenRecordingPermission:false} : {});
       if (result) {
         return { 
           success: true, 
@@ -662,6 +670,32 @@ if (!gotTheLock) return;
   }
 
 
+  const jogFolder = path.join(app.getPath('appData'), 'SmartDeckJog');
+  const sessionId = require('node:crypto').randomUUID();
+  let totalFrames = 0, sequence = 0;
+  ipcMain.handle('studio:jog', async (_event, steps, zoom) => {
+    if (!activeWin || !Number.isInteger(steps) || !steps || Math.abs(steps) > 8) return false;
+    const front = await activeWin({accessibilityPermission:false, screenRecordingPermission:false});
+    const owner = front?.owner?.name || '';
+    const ae = /afterfx|after effects/i.test(owner);
+    if (!ae && !/premiere|resolve/i.test(owner)) return false;
+    if (ae && !zoom) {
+      try {
+        const beat = fs.statSync(path.join(jogFolder, 'ready')).mtimeMs;
+        if (Date.now() - beat < 2500) {
+          const next = totalFrames + steps;
+          const tmp = path.join(jogFolder, sessionId + '.tmp');
+          fs.writeFileSync(tmp, [sessionId, ++sequence, next, Date.now()].join(' '));
+          fs.renameSync(tmp, path.join(jogFolder, 'dial'));
+          totalFrames = next;
+          return true;
+        }
+      } catch (error) { if (error.code !== 'ENOENT') console.warn('AE jog bridge:', error.message); }
+    }
+    const key = zoom ? (steps > 0 ? '=' : '-') : ae ? (steps > 0 ? 'pagedown' : 'pageup') : (steps > 0 ? 'right' : 'left');
+    for (let i = 0; i < Math.abs(steps); i++) robot.keyTap(key);
+    return true;
+  });
   ipcMain.handle('robot:keyTap', (event, key, modifiers) => {
     try {
       if (typeof key !== 'string' || key.length === 0) return { success: true };
@@ -918,7 +952,7 @@ if (!gotTheLock) return;
 
   createWindow();
 
-  tray = new Tray(iconPath);
+  tray = new Tray(process.platform === 'darwin' ? require('electron').nativeImage.createFromPath(iconPath).resize({width: 18, height: 18}) : iconPath);
   const contextMenu = Menu.buildFromTemplate([
     {
       label: 'Open',

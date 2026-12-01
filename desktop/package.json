@@ -1,6 +1,6 @@
 {
   "name": "smartdeck",
-  "version": "2.5.3",
+  "version": "2.6.0",
   "description": "Ozan's Smart Deck.",
   "main": "main.js",
   "scripts": {
@@ -82,7 +82,15 @@
           "**/*"
         ]
       }
-    ]
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": "-"
+    }
   },
   "dependencies": {
     "@jitsi/robotjs": "^0.6.0",

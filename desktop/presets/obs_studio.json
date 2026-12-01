@@ -8,6 +8,24 @@
   },
   "buttons": [
     {
+      "label": "Stream",
+      "type": "key",
+      "combos": {
+        "win": "OBS_STREAM",
+        "mac": "OBS_STREAM"
+      },
+      "icon": "online:mdi:broadcast"
+    },
+    {
+      "label": "Record",
+      "type": "key",
+      "combos": {
+        "win": "OBS_RECORD",
+        "mac": "OBS_RECORD"
+      },
+      "icon": "online:mdi:record-circle"
+    },
+    {
       "label": "Start Rec",
       "type": "key",
       "combos": {

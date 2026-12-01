@@ -22,7 +22,7 @@
 <body>
   <main class="layout">
     <header class="main-header">
-      <h1 data-i18n="header.title">SmartDeck</h1>
+      <h1 style="margin:0;display:flex"><img src="tray.png" width="34" height="34" alt="SmartDeck"></h1>
       <div class="spacer"></div>
       <div class="header-actions">
         <div class="header-button-group">
@@ -42,6 +42,7 @@
           <button id="redoBtn" class="ghost" disabled data-i18n="header.buttons.redo">Redo</button>
         </div>
         <div class="header-button-group">
+          <button id="studioBtn" class="ghost">Studio</button>
           <button id="settingsBtn" class="ghost" data-i18n-title="settings.title"
             title="Application Settings">⚙️</button>
         </div>
@@ -328,6 +329,7 @@
                 <option value="VOL_UP">System Volume Up</option>
                 <option value="BRIGHT_UP">Screen Brightness Up</option>
               </optgroup>
+              <optgroup label="Timeline"><option value="TIMELINE_JOG">Jog by frame (active editor)</option></optgroup>
               <optgroup label="Navigation">
                 <option value="SCROLL_DOWN">Scroll Down</option>
                 <option value="ARROW_DOWN">Arrow Down</option>
@@ -402,6 +404,7 @@
                 <option value="VOL_DOWN">System Volume Down</option>
                 <option value="BRIGHT_DOWN">Screen Brightness Down</option>
               </optgroup>
+              <optgroup label="Timeline"><option value="TIMELINE_JOG">Jog by frame (active editor)</option></optgroup>
               <optgroup label="Navigation">
                 <option value="SCROLL_UP">Scroll Up</option>
                 <option value="ARROW_UP">Arrow Up</option>
@@ -1218,7 +1221,18 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <dialog id="studioPanel">
+    <form method="dialog"><button style="float:right">Close</button></form>
+    <h2>Studio</h2><h3>OBS Studio</h3>
+    <label>Local WebSocket port <input id="obsPort" type="number" min="1" max="65535" value="4455"></label>
+    <label>Password <input id="obsPassword" type="password" autocomplete="off"></label>
+    <p><button id="obsConnect">Connect</button> <button id="obsRecord" disabled>Toggle recording</button>
+    <button id="obsStream" disabled>Toggle streaming</button></p><output id="obsState">Disconnected</output>
+    <h3>Device diagnostics</h3><p>Tap a deck button or rotate the encoder to test input.</p>
+    <button id="diagRead">Read device</button> <button id="diagZero">Zero angle here</button>
+    <pre id="diagInfo"></pre><output id="diagInput"></output>
+  </dialog>
+  <script src="studio.js"></script><script src="app.js"></script>
 
 </body>
 

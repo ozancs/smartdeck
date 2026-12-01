@@ -41,6 +41,7 @@ try {
     path: path,
 
     system: {
+      jog: (steps, zoom) => ipcRenderer.invoke('studio:jog', steps, zoom),
       runCommand: (cmd) => ipcRenderer.invoke('app:runCommand', cmd),
       scanInstalledApps: () => ipcRenderer.invoke('app:scanInstalledApps'),
       getActiveWindowInfo: () => ipcRenderer.invoke('system:getActiveWindowInfo'),

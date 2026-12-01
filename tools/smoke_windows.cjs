@@ -43,7 +43,7 @@ async function main() {
     const reply = await Promise.race([response, delay(20000, null, {ref:false})]);
     assert.ok(reply && !reply.exceptionDetails, JSON.stringify(reply?.exceptionDetails));
     const result = reply.result.value;
-    const catalogPath = path.join(path.dirname(exe), 'resources', 'assets', 'firmware');
+    const catalogPath = path.resolve(path.dirname(exe), process.platform === 'darwin' ? '../Resources' : 'resources', 'assets', 'firmware');
     const catalog = JSON.parse(fs.readFileSync(path.join(catalogPath, 'boards.json')));
     assert.equal(result.version, require('../desktop/package.json').version);
     assert.equal(result.ports, true);

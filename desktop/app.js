@@ -1958,6 +1958,7 @@ function executeButtonAction(pageIdx, btnIdx) {
         return;
     }
 
+    if (btn.type === 'key' && studio.obsAction(btn.combo)) return;
     // --- TOGGLE BUTTON ---
     if (btn.type === 'toggle') {
         const currentState = btn.toggleState || false;
@@ -2140,6 +2141,7 @@ function executeButtonAction(pageIdx, btnIdx) {
 function handleSerialMessage(line) {
     if (!line || line.length === 0) return;
     
+    studio.observe(line);
     // Debug log panel
     if (cfg?.developerMode) addSerialLog('IN', line);
 
@@ -2168,7 +2170,7 @@ function handleSerialMessage(line) {
     // --- KNOB RAW ANGLE ---
     else if (line.startsWith('KNOB_RAW:')) {
         const rawAngle = parseInt(line.substring(9).trim());
-        if (!isNaN(rawAngle)) {
+        if (Number.isInteger(rawAngle) && rawAngle >= 0 && rawAngle < 4096) {
             handleKnobRaw(rawAngle);
         }
     }
@@ -3577,6 +3579,7 @@ function loadConfig() {
 
 // --- NEW: Serial Command Sending Helper with QUEUE and ESP Ready System ---
 async function sendSerialCommand(command) {
+    command = studio.ledCommand(command);
     // ESP hazır değilse (upload sırasında) komutu beklet
     if (!isEspReady) {
         console.log("[Serial] ESP not ready, queuing command:", command);
@@ -4620,7 +4623,8 @@ function handleKnobRaw(rawAngle) {
         }
 
         if (action) {
-            executeKnobCommand(action, isCw ? '+' : '-');
+            if (action === 'TIMELINE_JOG') studio.jog((isCw ? 1 : -1) * Math.min(8, Math.floor(Math.abs(knobActionAccumulator) / threshold)));
+            else executeKnobCommand(action, isCw ? '+' : '-');
         }
 
         knobActionAccumulator = knobActionAccumulator % threshold;
