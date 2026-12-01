@@ -13,11 +13,16 @@
 //=============================================================================
 // 3.5" Display - ESP32_3248S035 (480x320, ST7796 SPI)
 //=============================================================================
-#if defined(ESP32_3248S035)
+#if defined(ESP32_CYD_ILI9341)
+#define GFX_DEV_DEVICE ESP32_CYD_ILI9341
+#define GFX_BL 21
+Arduino_DataBus *bus = new Arduino_ESP32SPI(2, 15, 14, 13, 12, HSPI);
+Arduino_GFX *gfx = new Arduino_ILI9341(bus, GFX_NOT_DEFINED, SCREEN_ROTATION);
+#elif defined(ESP32_3248S035)
 #define GFX_DEV_DEVICE ESP32_3248S035
 #define GFX_BL 27
 Arduino_DataBus *bus = new Arduino_ESP32SPI(
-    2 /* DC */, 15 /* CS */, 14 /* SCK */, 13 /* MOSI */, 12 /* MISO */, VSPI /* spi_num */);
+    2 /* DC */, 15 /* CS */, 14 /* SCK */, 13 /* MOSI */, 12 /* MISO */, HSPI /* spi_num */);
 Arduino_GFX *gfx = new Arduino_ST7796(bus, GFX_NOT_DEFINED /* RST */, SCREEN_ROTATION);
 
 //=============================================================================

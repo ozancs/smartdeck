@@ -1,0 +1,30 @@
+name: Compile SmartDeck firmware
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'JC8048W550/Arduino/smart_deck/**'
+      - 'tools/build_firmware.py'
+      - '.github/workflows/firmware.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [JC8048W550, ESP32-8048S070C, ESP32-3248S035C, ESP32-2432S028R-ILI9341]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@2.0.17
+          python3 -m pip install --user --break-system-packages pyserial
+      - name: Compile
+        run: python3 tools/build_firmware.py "${{ matrix.board }}" --output "$RUNNER_TEMP/firmware"
+

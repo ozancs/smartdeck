@@ -9,8 +9,8 @@
     "boot_addr": "0x0"
   },
   {
-    "id": "ESP32-2432S028R",
-    "name": "ESP32-2432S028R (reference only)",
+    "id": "ESP32-2432S028R-ILI9341",
+    "name": "ESP32-2432S028R · ILI9341 (reference only)",
     "folder": null
   },
   {
@@ -41,6 +41,16 @@
   {
     "id": "Waveshare ESP32-S3-Touch-LCD-7",
     "name": "Waveshare ESP32-S3-Touch-LCD-7 (reference only)",
+    "folder": null
+  },
+  {
+    "id": "MaTouch7-800x480",
+    "name": "Makerfabs MaTouch 7 · 800x480 (reference only)",
+    "folder": null
+  },
+  {
+    "id": "MaTouch7-1024x600",
+    "name": "Makerfabs MaTouch 7 · 1024x600 (reference only)",
     "folder": null
   }
 ]

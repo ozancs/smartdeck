@@ -3373,6 +3373,7 @@ function convertToJpgBlob(iconUrl, btnData = {}, exportSize, overrideBgColor = n
 
 /* Device Profiles (FIXED) */
 const DEVICE_PROFILES = {
+    "320x240": { w: 320, h: 240, cell: 64, maxCols: 4, maxRows: 2, name: "320x240 (2.8 inch)" },
     "800x480_7": { w: 800, h: 480, cell: 90, maxCols: 8, maxRows: 4, name: "800x480 (7 inch)" },
     "800x480": { w: 800, h: 480, cell: 110, maxCols: 6, maxRows: 3, name: "800x480 (5 inch)" },
     "480x320": { w: 480, h: 320, cell: 70, maxCols: 5, maxRows: 3, name: "480x320 (3.5 inch)" }

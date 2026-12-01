@@ -40,7 +40,11 @@ uint8_t receiver_mac[] = RECEIVER_MAC;
 #include <Adafruit_NeoPixel.h>
 
 // NeoPixel object
+#if LED_PIN >= 0
 Adafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
+#else
+Adafruit_NeoPixel strip;
+#endif
 
 
 /* --- TJpgDec Library --- */
@@ -118,7 +122,12 @@ uint8_t led_brightness = 255;  // LED brightness (0-255)
 // --- END ---
 
 // Touch Panel
+#ifdef ESP32_CYD_ILI9341
+#include "cyd_touch.h"
+CydTouch tp;
+#else
 TAMC_GT911 tp(TOUCH_SDA, TOUCH_SCL, TOUCH_INT, TOUCH_RST, TOUCH_WIDTH, TOUCH_HEIGHT);
+#endif
 
 /*******************************************************************************
  * Global Variables
@@ -1817,7 +1826,11 @@ void setup() {
 
   // Initialize Touch
   tp.begin();
+#ifdef ESP32_CYD_ILI9341
+  Wire.begin(27, 22);
+#else
   tp.setRotation(TOUCH_ROTATION);
+#endif
   Serial.println("Touch Initialized.");
 
   as5600.begin();  // 4 = Direction Pin Mode (Varsayılan)
@@ -2801,6 +2814,10 @@ void loop() {
     if (tp.points[0].x > 0 && tp.points[0].y > 0) {
       touch_x = tp.points[0].x;
       touch_y = tp.points[0].y;
+#ifdef ESP32_3248S035
+      touch_x = tp.points[0].y;
+      touch_y = SCREEN_HEIGHT - 1 - tp.points[0].x;
+#endif
 
       for (int i = 0; i < current_buttons.size(); ++i) {
         const auto& btn = current_buttons[i];
