@@ -9075,7 +9075,9 @@ function openFirmwareDialog() {
 
             if (ports.length === 0) {
                 const opt = document.createElement('option');
-                opt.text = "No COM ports";
+                opt.value = "";
+                opt.disabled = true;
+                opt.text = "No serial ports";
                 portSelect.appendChild(opt);
             } else {
                 ports.forEach(p => {
@@ -9086,7 +9088,7 @@ function openFirmwareDialog() {
                 });
             }
         } else {
-            portSelect.innerHTML = '<option>API Error</option>';
+            portSelect.innerHTML = '<option value="" disabled>Port scan unavailable</option>';
         }
         portSelect.disabled = false;
 
@@ -9110,7 +9112,7 @@ function openFirmwareDialog() {
         const model = modelSelect.value;
 
         // Validation
-        if (!model || !/^COM[1-9]\d*$/i.test(port)) {
+        if (portSelect.disabled || !model || !port || !Array.from(portSelect.options).some(option => option.value === port && !option.disabled)) {
             await showCustomAlert(
                 t('firmware.alerts.invalidPortTitle', { defaultValue: 'Selection Error' }),
                 t('firmware.alerts.invalidPort', { defaultValue: 'Please select a valid COM port first.' })
