@@ -37,9 +37,15 @@ jobs:
               subprocess.run(["python3", "tools/build_klipper.py", board, "--output", "klipper/installer/firmware/" + board], check=True)
           PYBUILD
           find klipper/installer/firmware -type f ! -name '*.merged.bin' ! -name manifest.json -delete
+      - name: Assemble site under the stable Klipper URL
+        run: |
+          mkdir -p site/klipper
+          cp -a klipper/installer/. site/klipper/
+          cp klipper/pages-index.html site/index.html
+          touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: klipper/installer
+          path: site
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy
     needs: build

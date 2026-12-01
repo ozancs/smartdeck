@@ -15,7 +15,7 @@ JC8048W550 (5-inch, 16 MB flash, 8 MB PSRAM):
 
 ESP32-8048S070C: earlier hub firmware was physically used. Direct Moonraker firmware has not yet been flashed to this board. Red colour accuracy remains unresolved from earlier tests.
 
-No board in this new firmware family is currently certified **tested and working**. Compilation and prior desktop/hub testing do not establish that status.
+The early dev4 observations above are historical. Subsequent dev7/dev8 results below establish tested-and-working status for JC8048W550 display, touch, brightness and Moonraker connection only. Other boards and printer actions remain unvalidated.
 
 ## Automated checks
 
@@ -61,5 +61,7 @@ The user subsequently confirmed that the image breaking stopped on dev7. This ve
 Read-only Moonraker checks found `hostname=klipper`, while both Mainsail `general.printername` and Fluidd `uiSettings.general.instanceName` contain the configured display name. Firmware now prefers Mainsail, then Fluidd, then hostname; the Linux hostname remains in system health. Clock synchronization uses the latest Unix timestamp from `/machine/proc_stats`, with local monotonic ticking between minute refreshes. The USB installer supplies an editable browser UTC offset in minutes; an unconfigured offset defaults to UTC. It is fixed-offset, so users in DST regions must save again when their offset changes.
 
 Dev8 compiled and flashed to JC8048W550 with hash verification. Serial confirmed the configured display name and a synchronized local clock after setting this device's UTC offset to +180 minutes. Reboot retained the offset, rediscovered the name and synchronized time again. The RGB44 driver remained unchanged. Seven installer tests and JavaScript syntax checks passed. The preceding dev7 full eight-target GitHub build passed in run 46648089560.
+
+The user also confirmed dimming works. JC8048W550 display, touch, brightness and Moonraker connection are now marked tested and working, with that scope stated explicitly; printer motion and printing remain untested. All eight dev8 RGB builds and installer tests passed in GitHub Actions run 46650064510. Its Pages artifact (15490600075) is the source of the public firmware images.
 
 GitHub Actions run 46640009113 passed all seven installer tests, all eight dev4 RGB builds and Pages artifact upload after the assembler configuration fix. Deployment was not run.

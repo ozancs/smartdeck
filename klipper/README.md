@@ -2,6 +2,8 @@
 
 Development work, separate from the existing desktop macro-deck firmware.
 
+**[Open the live USB installer](https://oznlab.com/smartdeck/klipper/)**
+
 - Wi-Fi STA + Moonraker HTTP API; no ESP-NOW or hub needed.
 - Network I/O runs on a background task; LVGL and touch remain responsive during HTTP waits.
 - Discovery reads actual Klipper object and macro names. Optional USB setup maps the chamber heater, auxiliary fan and light explicitly.
@@ -24,7 +26,9 @@ Use `--arduino-cli` and `--config-file` for an isolated installation. Waveshare 
 
 ## USB setup and Pages
 
-Serve `installer/` from localhost or HTTPS. Run the **Build Klipper installer** workflow to compile the images and produce a Pages artifact. Publishing is an explicit workflow input; configure repository Pages to use GitHub Actions first. Deploying to repository Pages replaces the existing root Pages site, if any.
+The live site is published from the `gh-pages` branch, with the installer under `/klipper/`. Firmware dev8 comes from successful GitHub Actions run `46650064510`, artifact `15490600075`; the public `release.json` and `SHA256SUMS.txt` record provenance. The GitHub Pages URL redirects to the account's `oznlab.com` domain.
+
+For local previews, serve `installer/` from localhost. The **Build Klipper installer** workflow builds all images and produces a complete Pages artifact. Update `gh-pages` from a verified artifact to retain the current branch-based publishing configuration. The workflow's explicit deploy option is only for repositories configured for GitHub Actions Pages publishing; do not switch the live publishing source accidentally.
 
 Select the exact board, install, then release the flasher connection and save network settings over USB. The firmware acknowledges saved settings; that acknowledgement does not imply Wi-Fi or Moonraker has connected. Check the display for connection state. API keys and Wi-Fi passwords stay in browser memory and device NVS; they are not sent to the hosting server. No settings are stored in URLs or browser storage.
 
@@ -32,9 +36,9 @@ Select the exact board, install, then release the flasher connection and save ne
 
 ## Validation status and limits
 
-The installer lists the ten SmartDeck hardware options. Eight RGB boards have build targets, including Guition, Sunton, Waveshare CH422G revisions and MaTouch HD. MaTouch UHD scales the logical 800×480 UI to native 1024×600 output. The two classic ESP32 SPI boards remain unavailable until their layout and driver ports are complete; a desktop profile is not a tested Klipper driver. Neither new Moonraker target is labelled **tested and working** until device-level validation is recorded.
+The installer lists the ten SmartDeck hardware options. Eight RGB boards have build targets, including Guition, Sunton, Waveshare CH422G revisions and MaTouch HD. MaTouch UHD scales the logical 800×480 UI to native 1024×600 output. The two classic ESP32 SPI boards remain unavailable until their layout and driver ports are complete; a desktop profile is not a tested Klipper driver. JC8048W550 is marked **tested and working** specifically for display, touch, brightness and Moonraker connection; printer name and clock were also verified. This does not certify printer motion, printing, or other board models.
 
-Prior hardware observations: 7-inch hub firmware worked, with red colour accuracy unresolved; 5-inch RGB sync polarity was corrected but physical image stability still needs confirmation. These do not certify this release.
+Prior hardware observations: 7-inch hub firmware worked, with red colour accuracy unresolved. The 5-inch image breaking stopped after the dev7 RGB44 transport change, confirmed by the user.
 
 HTTP status polling runs every 500 ms. A command timeout is reported as an unknown result and is never automatically retried. Deep sleep is disabled while RGB DMA runs. Queue management, Spoolman and hub node controls are not enabled in this edition. Basic printing, temperature controls, jogging, macros and file metadata use Moonraker directly. No real motion, heating or printing is part of automated validation.
 
