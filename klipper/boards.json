@@ -3,7 +3,7 @@
     "id": "JC8048W550",
     "name": "Guition JC8048W550 \u00b7 5 inch \u00b7 16 MB",
     "build": true,
-    "status": "Tested: display, touch, brightness and Moonraker. New USB setup verified on dev9; final display check pending. Printer motion and printing are untested."
+    "status": "Tested: display, touch, brightness and Moonraker. Wi-Fi scan and reconnection verified on dev10. Printer motion and printing are untested."
   },
   {
     "id": "ESP32-8048S070C",

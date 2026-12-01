@@ -16,9 +16,9 @@
       "source": "GitHub Actions 46650064510, artifact 15490600075"
     },
     "JC8048W550": {
-      "version": "3.0-moonraker-dev9",
-      "firmware_commit": "f82eb396d3ccef15e99ff766d88ede850dd898f4",
-      "source": "Local Arduino 3.3.2 build; same complete image flashed and hash-verified on hardware"
+      "version": "3.0-moonraker-dev10",
+      "firmware_commit": "e5c7d1a84e7d5388ac218d4d4c2be6465ab552a2",
+      "source": "Local pinned Arduino 3.3.2 build; application flashed and hash-verified, matching validated QIO bootloader; Wi-Fi scan and reconnect tested"
     },
     "MaTouch7-1024x600": {
       "version": "3.0-moonraker-dev8",
