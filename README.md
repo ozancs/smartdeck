@@ -37,6 +37,8 @@ For full media and firmware functionality, copy the `resources/assets` directory
 
 Copy [the After Effects preset](desktop/presets/after_effects.json), give it a unique `meta.id` and name, and edit its buttons. Each shortcut has a label, a type of `key`, and platform-specific `combos.win` and `combos.mac`. Put the JSON in the plugins folder opened from the app, then restart SmartDeck. Use a Script button for a program that exposes a CLI. Share the JSON along with any required scripts.
 
+![SmartDeck editor with three preset pages](docs/editor.png)
+
 ## Studio controls
 
 - **Timeline jog.** In knob settings, select **Jog by frame (active editor)** for both directions. Slow turns move one frame and larger turns step through several. Premiere Pro and Resolve use their default frame shortcuts with the timeline focused. After Effects uses Page Up and Page Down, or its scripting API with the optional bridge below. Add the **Jog / Zoom** button from the After Effects preset to switch the dial between frames and timeline zoom.
