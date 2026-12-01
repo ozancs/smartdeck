@@ -27,6 +27,10 @@ def main():
         if not force.exists() or force.read_text(encoding="utf-8")!=content: force.write_text(content,encoding="utf-8")
         flags='-include "'+force.as_posix()+'" -O2'
         fqbn="esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=default,CPUFreq=240,FlashMode=dio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,LoopCore=1,EventsCore=1"
+        # Match the QIO bootloader used during the Guition hardware validation.
+        # DIO factory images starve RGB DMA even with the same application.
+        if a.board == "JC8048W550":
+            fqbn=fqbn.replace("FlashMode=dio", "FlashMode=qio")
         if a.board.startswith("Waveshare"):
             fqbn=fqbn.replace("FlashSize=16M,PartitionScheme=app3M_fat9M_16MB","FlashSize=8M,PartitionScheme=huge_app")
         a.output.mkdir(parents=True,exist_ok=True)
@@ -36,6 +40,6 @@ def main():
         # Arduino core 3 emits a merged factory image. Refuse an incomplete export.
         merged=a.output/"KLIPPER_ESP32_SCREEN.ino.merged.bin"
         if not merged.is_file(): raise SystemExit("Missing merged firmware image")
-        manifest={"name":"SmartDeck Klipper — "+a.board,"version":re.search(r'#define UI_DECK_VER "([^"]+)"',(sketch/"ui_deck.h").read_text(encoding="utf-8")).group(1),"new_install_prompt_erase":True,"builds":[{"chipFamily":"ESP32-S3","parts":[{"path":merged.name,"offset":0}]}]}
+        manifest={"name":"Klipper SmartDeck — "+a.board,"version":re.search(r'#define UI_DECK_VER "([^"]+)"',(sketch/"ui_deck.h").read_text(encoding="utf-8")).group(1),"new_install_prompt_erase":True,"builds":[{"chipFamily":"ESP32-S3","parts":[{"path":merged.name,"offset":0}]}]}
         (a.output/"manifest.json").write_text(json.dumps(manifest,indent=2))
 if __name__=="__main__":main()

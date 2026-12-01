@@ -52,7 +52,8 @@ static void moon_worker(void *) {
         discovered=false;moon_online=false;connect_at=millis();discover_at=0;clock_poll=millis()-60000;
         WiFi.disconnect(false);WiFi.mode(WIFI_STA);WiFi.setSleep(false);
         if(ssid.length())WiFi.begin(ssid.c_str(),pass.c_str());
-        emit("connection","Connecting to Wi-Fi");continue;
+        emit("connection",ssid.isEmpty()?"Wi-Fi setup required: select a network":
+          host.isEmpty()?"Printer setup required: enter Moonraker address":"Connecting to Wi-Fi");continue;
       }
       if(!strcmp(m.kind,"discover")){discovered=false;discover_at=0;continue;}
       if(!strcmp(m.kind,"scan")) {

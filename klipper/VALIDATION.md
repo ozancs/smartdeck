@@ -65,3 +65,11 @@ Dev8 compiled and flashed to JC8048W550 with hash verification. Serial confirmed
 The user also confirmed dimming works. JC8048W550 display, touch, brightness and Moonraker connection are now marked tested and working, with that scope stated explicitly; printer motion and printing remain untested. All eight dev8 RGB builds and installer tests passed in GitHub Actions run 46650064510. Its Pages artifact (15490600075) is the source of the public firmware images.
 
 GitHub Actions run 46640009113 passed all seven installer tests, all eight dev4 RGB builds and Pages artifact upload after the assembler configuration fix. Deployment was not run.
+
+## Dev9 factory-install flash mode and onboarding
+
+The dev8 full web install reproduced image drift during touch calibration. Replacing only the application with the previously working local dev8 application left `dma_late=185/185`. Replacing only the bootloader with the previously validated QIO bootloader restored `dma_late=0`. Reopening calibration with that same application and QIO bootloader also kept late DMA at zero (185–186 frames per five-second interval). Arduino QIO bootloaders still have a DIO ROM image header; the selected bootloader ELF, not that header alone, determines runtime flash mode. The factory builder now selects FlashMode=qio for JC8048W550 only. Other profiles keep their existing settings. Fresh dev9 merged-image validation is pending.
+
+Empty Wi-Fi or Moonraker settings now show a setup-required header, with a touch shortcut to connection settings. Initial calibration completion and subsequent boots with missing settings open connection setup automatically. The network worker no longer announces a Wi-Fi connection attempt without an SSID. Setup instructions distinguish a missing network from a missing printer address.
+
+The installer is renamed Klipper SmartDeck, with screen/install and printer settings side by side on desktop. Advanced options and config import are collapsed; narrow screens use a single column. Guition is included explicitly in the JC8048W550 option.

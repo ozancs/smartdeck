@@ -135,7 +135,7 @@ void setup(){
   if(calibrated)prefs.getBytes("touch",touch_matrix,sizeof(touch_matrix));else touch_calibration_start();
   if(calibrated && (cfg_ssid.isEmpty()||cfg_host.isEmpty()))ui_open_connection();
   lv_refr_now(disp);deck_backlight_attach();first_frame=true;set_backlight(cfg_brightness);
-  moon_start(connection_json());Serial.printf("[boot] SmartDeck Klipper %s board=%s Wi-Fi/Moonraker only\n",UI_DECK_VER,DECK_BOARD_ID);
+  moon_start(connection_json());Serial.printf("[boot] Klipper SmartDeck %s board=%s Wi-Fi/Moonraker only\n",UI_DECK_VER,DECK_BOARD_ID);
 }
 void loop(){
   lv_timer_handler();touch_calibration_update();moon_service();moon_clock_tick();deck_rgb_stats();

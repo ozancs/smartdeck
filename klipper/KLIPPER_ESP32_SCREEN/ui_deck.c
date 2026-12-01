@@ -2270,6 +2270,8 @@ static void build_topbar(void) {
 
     tb_state = mk_label(tb, &lv_font_montserrat_12, C(muted), "connecting...");
     lv_obj_align_to(tb_state, tb_name, LV_ALIGN_OUT_RIGHT_MID, 10, 0);
+    lv_obj_set_ext_click_area(tb_state, 10);
+    lv_obj_add_event_cb(tb_state, cb_goto, LV_EVENT_CLICKED, (void *)(intptr_t)PG_WIFI);
 
     /* sinyal cubuklari — demo: 3 px genis, [6,9,12,15], tiklayinca health */
     lv_obj_t *sig = lv_obj_create(tb);
@@ -5927,12 +5929,15 @@ static void wifi_test_render(void) {
         strlcat(buf, M.wtest[i], sizeof(buf));
         if (i < M.wtest_n - 1) strlcat(buf, "\n", sizeof(buf));
     }
-    lbl_set(wf_test_lbl, M.wtest_n ? buf : "not tested");
+    lbl_set(wf_test_lbl, !M.w_ssid[0] ? "Select a network, enter its password, then Connect." :
+            !M.w_ip[0] ? "Enter your Moonraker address, then Connect." : M.wtest_n ? buf : "Press Connect to save and connect.");
     if (wf_stat_lbl) {
         /* demo: kart sag ustunde ozet durum */
         const char *st = "not tested";
         lv_color_t col = C(dim);
-        if (M.wtest_n) {
+        if (!M.w_ssid[0] || !M.w_ip[0]) {
+            st = "setup required"; col = C(accent);
+        } else if (M.wtest_n) {
             const char *last = M.wtest[M.wtest_n - 1];
             if (strstr(last, "OK") || strstr(last, "ok")) {
                 st = "link OK"; col = C(good);
@@ -5954,8 +5959,9 @@ void ui_wifi_prefs(int conn_mode, const char *ssid, const char *pass,
     M.conn_mode = conn_mode ? 1 : 0;
     if (ssid) strlcpy(M.w_ssid, ssid, sizeof(M.w_ssid));
     if (pass) strlcpy(M.w_pass, pass, sizeof(M.w_pass));
-    if (ip && ip[0]) strlcpy(M.w_ip, ip, sizeof(M.w_ip));
+    if (ip) strlcpy(M.w_ip, ip, sizeof(M.w_ip));
     if (port > 0 && port <= 65535) M.w_port = port;
+    if (tb_state) ui_set_state(M.pstate, M.printing, M.paused, M.link);
 }
 void ui_wifi_api_pref(const char *api) {
     if (api) strlcpy(M.w_api, api, sizeof(M.w_api));
@@ -6113,6 +6119,7 @@ void ui_set_link(bool up) {
     M.link = up;
     sig_apply();
     estop_apply();
+    if (up != was) ui_set_state(M.pstate, M.printing, M.paused, M.link);
     /* baglanti geri geldiyse acik sayfanin listesini yeniden iste
      * (istek link yokken kaybolmus olabilir) */
     if (up && !was) {
@@ -6157,10 +6164,12 @@ void ui_set_state(const char *state, bool printing, bool paused, bool link_up) {
     M.printing = printing;
     M.paused = paused;
     home_layout(printing || paused);
-    strlcpy(M.pstate, state ? state : "", sizeof(M.pstate));
+    if (state != M.pstate) strlcpy(M.pstate, state ? state : "", sizeof(M.pstate));
     const char *txt;
     lv_color_t col;
-    if (!link_up)       { txt = "connecting..."; col = C(bad);    }
+    if (!M.w_ssid[0])   { txt = "Wi-Fi setup required"; col = C(accent); }
+    else if (!M.w_ip[0]) { txt = "Printer setup required"; col = C(accent); }
+    else if (!link_up)  { txt = "connecting..."; col = C(bad);    }
     /* Kopru oldu: hub Klipper'dan haber alamiyor, gosterecek TAZE hicbir sey
      * yok. Kirmizi "Error" degil - yazicida bir sorun oldugunu bilmiyoruz. */
     else if (M.bridge_dn) { txt = "no data";     col = C(accent); }
@@ -6176,6 +6185,8 @@ void ui_set_state(const char *state, bool printing, bool paused, bool link_up) {
     if (tb_state) {
         lbl_set(tb_state, txt);
         deck_style_text_color(tb_state, col, 0);
+        if (!M.w_ssid[0] || !M.w_ip[0]) lv_obj_add_flag(tb_state, LV_OBJ_FLAG_CLICKABLE);
+        else lv_obj_remove_flag(tb_state, LV_OBJ_FLAG_CLICKABLE);
     }
     /* pause butonu gorseli */
     if (h_pause && h_pause_ic) {

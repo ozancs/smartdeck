@@ -1,4 +1,4 @@
-# SmartDeck Klipper — direct Moonraker edition
+# Klipper SmartDeck — direct Moonraker edition
 
 Development work, separate from the existing desktop macro-deck firmware.
 
