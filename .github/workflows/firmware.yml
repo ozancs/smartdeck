@@ -9,13 +9,29 @@ on:
       - '.github/workflows/firmware.yml'
 permissions:
   contents: read
+  actions: read
 jobs:
   firmware:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reuse verified firmware if all inputs match
+        id: catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baseline=46f1114fe406b57a808809aa79065d9cb0f80225
+          if git diff --quiet "$baseline" HEAD -- JC8048W550/Arduino tools/build_firmware.py desktop/assets/firmware/boards.json &&
+             gh run download 46614894239 -n SmartDeck-firmware -D "$RUNNER_TEMP/catalog"; then
+            cp -a "$RUNNER_TEMP/catalog/." desktop/assets/firmware/
+            echo "restored=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: arduino/setup-arduino-cli@v2
+        if: steps.catalog.outputs.restored != 'true' 
       - name: Install ESP32 core
+        if: steps.catalog.outputs.restored != 'true'
         run: |
           arduino-cli config init
           arduino-cli config set directories.data "$HOME/.arduino15"
@@ -25,6 +41,7 @@ jobs:
           arduino-cli core list | grep 'esp32:esp32.*2.0.17'
           python3 -m pip install --user --break-system-packages pyserial
       - name: Compile and assemble firmware catalog
+        if: steps.catalog.outputs.restored != 'true'
         run: |
           python3 - <<'PY'
           import subprocess
@@ -120,8 +137,12 @@ jobs:
           mkdir "$stage"
           ditto "$app" "$stage/Smart Deck.app"
           ln -s /Applications "$stage/Applications"
-          hdiutil create -quiet -volname SmartDeck -srcfolder "$stage" -format UDZO dist/SmartDeck-2.6.1-macOS-arm64.dmg
-          hdiutil verify dist/SmartDeck-2.6.1-macOS-arm64.dmg
+          hdiutil create -quiet -volname SmartDeck -srcfolder "$stage" -format UDZO dist/SmartDeck-2.6.2-macOS-arm64.dmg
+          for delay in 3 5 10 20 30; do
+            sleep "$delay"
+            if hdiutil verify dist/SmartDeck-2.6.2-macOS-arm64.dmg; then exit 0; fi
+          done
+          exit 1
       - name: Launch packaged editor and check firmware
         run: node tools/smoke_windows.cjs 'desktop/dist/mac-arm64/Smart Deck.app/Contents/MacOS/Smart Deck'
       - uses: actions/upload-artifact@v4
@@ -130,7 +151,7 @@ jobs:
           path: desktop/dist/*.dmg
           if-no-files-found: error
   release:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v2.6.1]')
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v2.6.2]')
     needs: [windows, mac]
     runs-on: ubuntu-latest
     permissions:
@@ -152,4 +173,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v2.6.1 source/desktop/integrations/SmartDeck-Jog.jsx publish/* --target "$GITHUB_SHA" --title 'SmartDeck 2.6.1' --notes 'Windows x64 and macOS Apple Silicon. Adds active-editor timeline jog, OBS recording and streaming feedback, and device diagnostics. Both packages include firmware for ten display profiles. The Mac build is ad-hoc signed and has not been notarized by Apple. Hardware and application integrations still need hands-on testing.'
+          git -C source tag v2.6.2 "$GITHUB_SHA"
+          git -C source push origin refs/tags/v2.6.2
+          gh release create v2.6.2 --verify-tag source/desktop/integrations/SmartDeck-Jog.jsx publish/* --target "$GITHUB_SHA" --title 'SmartDeck 2.6.2' --notes 'Windows x64 and macOS Apple Silicon. Adds active-editor timeline jog, OBS recording and streaming feedback, and device diagnostics. Both packages include firmware for ten display profiles. The Mac build is ad-hoc signed and has not been notarized by Apple. Hardware and application integrations still need hands-on testing.'

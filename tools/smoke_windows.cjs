@@ -32,6 +32,14 @@ async function main() {
     };});
     const expression = `(async () => {
       const {app,system} = window.electronAPI;
+      if (cfg.pageCount !== 3 || document.querySelectorAll('#grid img.icon-img[src^="data:"]').length !== 6)
+        throw Error('Studio icon pages failed to load');
+      if (![...document.querySelectorAll('.header-actions button')].every(b => b.querySelector('svg') && b.title && !b.textContent.trim()))
+        throw Error('Toolbar icons failed to load');
+      const previous = JSON.stringify(cfg.pages);
+      document.getElementById('addStudioPages').click();
+      if (cfg.pageCount !== 6 || JSON.stringify(cfg.pages.slice(0,3)) !== previous)
+        throw Error('Appending studio pages modified existing buttons');
       await app.scanPlugins();
       await app.scanPlugins();
       const boards = await app.getFirmwareList();

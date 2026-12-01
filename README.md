@@ -1,6 +1,8 @@
 <p align="center"><img src="desktop/tray.png" width="96" height="96" alt="SmartDeck logo"></p>
 
-![Three deck page mockups with action icons and page navigation](docs/preset-pages.svg)
+![SmartDeck desktop editor](docs/editor.png)
+
+![After Effects, Premiere Pro and OBS pages captured from SmartDeck](docs/studio-pages.png)
 
 <div align="center">
 
@@ -37,7 +39,7 @@ For full media and firmware functionality, copy the `resources/assets` directory
 
 Copy [the After Effects preset](desktop/presets/after_effects.json), give it a unique `meta.id` and name, and edit its buttons. Each shortcut has a label, a type of `key`, and platform-specific `combos.win` and `combos.mac`. Put the JSON in the plugins folder opened from the app, then restart SmartDeck. Use a Script button for a program that exposes a CLI. Share the JSON along with any required scripts.
 
-![SmartDeck editor with three preset pages](docs/editor.png)
+New installations open with three icon pages. For an existing deck, choose **Presets → Add studio pages** to append them. Hover over a key or toolbar icon to see its action.
 
 ## Studio controls
 

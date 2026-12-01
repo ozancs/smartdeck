@@ -484,6 +484,7 @@ function applyTranslations() {
         const translation = t(key);
         if (translation !== key) {
             el.title = translation;
+            if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", translation);
         }
     });
 
@@ -3574,7 +3575,7 @@ function loadConfig() {
         console.error("Error loading config from LocalStorage:", e);
         localStorage.removeItem(CONFIG_STORAGE_KEY);
     }
-    return ensureDefaults({});
+    return ensureDefaults(studioStarterDeck());
 }
 
 // --- NEW: Serial Command Sending Helper with QUEUE and ESP Ready System ---
@@ -5458,6 +5459,10 @@ function cellTemplate(i, incomingBtnData) {
 
         const b = document.createElement('button');
         b.className = 'btn';
+        if (currentBtn.iconTitle || currentBtn.label) {
+            b.title = currentBtn.label || currentBtn.iconTitle;
+            b.setAttribute('aria-label', b.title);
+        }
         b.type = 'button';
 
         // --- APPEARANCE LOGIC ---
