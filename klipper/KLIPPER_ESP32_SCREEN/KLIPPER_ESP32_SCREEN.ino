@@ -79,7 +79,7 @@ static void serial_configure(const String &line) {
   configured_chamber=d["chamber"]|"";configured_aux=d["aux"]|"";configured_light=d["light"]|"";
   prefs.putString("chamber",configured_chamber);prefs.putString("aux",configured_aux);prefs.putString("light",configured_light);
   ui_wifi_prefs(1,cfg_ssid.c_str(),cfg_password.c_str(),cfg_host.c_str(),cfg_port);ui_wifi_api_pref(cfg_api.c_str());
-  esp_lcd_rgb_panel_restart(deck_panel);deck_wifi_test();Serial.println("{\"ok\":true,\"saved\":true}");
+  deck_rgb_restart();deck_wifi_test();Serial.println("{\"ok\":true,\"saved\":true}");
 }
 void setup(){
   Serial.begin(115200);deck_board_begin();
@@ -134,7 +134,7 @@ void setup(){
 }
 void loop(){
   lv_timer_handler();touch_calibration_update();moon_service();deck_rgb_stats();
-  if(brightness_save_at && (int32_t)(millis()-brightness_save_at)>=0 && !tp.isTouched){brightness_save_at=0;prefs.putInt("bright",cfg_brightness);esp_lcd_rgb_panel_restart(deck_panel);}
+  if(brightness_save_at && (int32_t)(millis()-brightness_save_at)>=0 && !tp.isTouched){brightness_save_at=0;prefs.putInt("bright",cfg_brightness);deck_rgb_restart();}
 
   static const uint32_t off_ms[]={0,30000,60000,120000,300000,600000};
   if(!touch_calibrating && screen_off_idx<6 && off_ms[screen_off_idx] && lv_display_get_inactive_time(disp)>off_ms[screen_off_idx]) {
@@ -146,7 +146,9 @@ void loop(){
     else if(line=="identify")Serial.printf("{\"board\":\"%s\",\"version\":\"%s\"}\n",DECK_BOARD_ID,UI_DECK_VER);
     else if(line=="status")Serial.printf("[connection] wifi=%d moonraker=%d calibration=%d host=%s brightness=%d heap=%u\n",(int)WiFi.status(),(int)moon_online.load(),(int)touch_calibrating,cfg_host.c_str(),cfg_brightness,ESP.getFreeHeap());
     else if(line.startsWith("backlight ")){int hz,pct;if(sscanf(line.c_str(),"backlight %d %d",&hz,&pct)==2 && hz>=100 && hz<=10000 && pct>=0 && pct<=100 && GFX_BL>=0){ledcChangeFrequency(GFX_BL,hz,BL_PWM_RESOLUTION);set_backlight(pct);Serial.printf("[backlight] %d Hz %d percent\n",hz,pct);}}
-    else if(line=="rgb-restart")esp_lcd_rgb_panel_restart(deck_panel);
+    else if(line=="rgb-restart")deck_rgb_restart();
+    else if(line=="render-direct")deck_render_mode(true);
+    else if(line=="render-partial")deck_render_mode(false);
     else if(line=="calibrate")touch_calibration_start();
     else if(line=="bench")deck_rgb_benchmark();
     else if(line=="bench-stop")deck_bench_close();

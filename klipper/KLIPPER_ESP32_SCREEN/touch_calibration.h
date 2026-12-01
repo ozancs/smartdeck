@@ -36,7 +36,7 @@ static void touch_calibration_update() {
   float dy=touch_matrix[3]*x+touch_matrix[4]*y+touch_matrix[5]-420;
   if(dx*dx+dy*dy>30*30){touch_stage=0;touch_calibration_next();return;}
   prefs.putBytes("touch",touch_matrix,sizeof(touch_matrix));prefs.putString("touch_board",DECK_BOARD_ID);
-  esp_lcd_rgb_panel_restart(deck_panel);
+  deck_rgb_restart();
   touch_calibrating=false;lv_obj_delete(touch_overlay);touch_overlay=nullptr;
   ui_open_connection();
 }

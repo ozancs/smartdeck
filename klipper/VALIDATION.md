@@ -35,3 +35,23 @@ The 150 Hz backlight setting was rejected at 8-bit resolution on this device. At
 Dev4 also reduces the small panel's LVGL partial draw buffer to ten lines to leave more internal RAM for Wi-Fi. Its twenty-line DMA bounce buffers remain unchanged. Waveshare CH422G profiles provide on/off backlight control, not proportional PWM dimming. The MaTouch UHD profile scales partial UI updates into the native framebuffer; its frame rate has not been measured on hardware.
 
 All eight RGB targets compiled successfully as `3.0-moonraker-dev4`. Factory image size and boot-header flash capacity were checked (8 MB Waveshare; 16 MB other targets), and SHA-256 sums were generated alongside the installer artifacts.
+
+## Dev5 panel-clock correction
+
+The user reported full-screen colour cycling, followed by a white screen on dev4. Stopping the software benchmark, selecting Home and restarting RGB DMA did not restore the physical image, although serial logs reported normal UI rendering. Dev5 restores the JC8048W550 pixel clock from 14 MHz to its prior 16 MHz; brightness PWM and the draw buffers are unchanged. Physical recovery and brightness response still require verification.
+
+This same low-clock colour-cycle symptom is documented in another implementation's hardware investigation: https://umeiko.github.io/KlipperScreen-esp/jc8048w550-rgb-display-guide/. It supports the clock hypothesis but does not prove this device is fixed.
+
+User feedback after dev5: Home returned, but image breaking/glitches remain. Serial steady state confirmed Moonraker connected and about 37.2 completed frames per second while idle.
+
+Dev6 tests LVGL DIRECT double-buffer rendering on JC8048W550 while retaining 16 MHz and the twenty-line bounce buffers. Serial `render-partial` and `render-direct` allow a reversible comparison. Other boards keep partial rendering. Physical stability is not yet verified.
+
+User feedback after dev6: breaking began on page changes. The running device was switched back to PARTIAL; DIRECT with the stock bounce-buffer driver is not a validated fix.
+
+Dev7 replaces only the JC8048W550 transport with the MIT-licensed RGB44 one-shot DMA driver (attribution in `third_party/README.md`), preserves the dev5 16 MHz pin/timing settings, writes back framebuffer cache before presentation, and waits for the actual VSYNC swap. It reports DMA-late counts. It requires new physical validation; other boards still use the standard ESP-IDF driver.
+
+Dev7 small-board build and app-only flash succeeded, with flash hash verified. Serial identity confirms dev7; Wi-Fi and Moonraker connected. Initial idle intervals report 37.0–37.2 Hz, `dma_late=0`, and 114192 bytes free internal heap. Page-transition visual validation remains pending; these idle readings do not prove stability under interaction.
+
+The unchanged standard-driver branch also compiled successfully for ESP32-8048S070C as dev7. That board was not flashed. The other six RGB targets have not been rebuilt locally for dev7.
+
+GitHub Actions run 46640009113 passed all seven installer tests, all eight dev4 RGB builds and Pages artifact upload after the assembler configuration fix. Deployment was not run.

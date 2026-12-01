@@ -8,6 +8,11 @@
 static esp_lcd_panel_handle_t deck_panel = nullptr;
 static SemaphoreHandle_t deck_frame_sem;
 static volatile uint32_t deck_scan_frames = 0;
+static volatile uint32_t deck_vsync_frames = 0;
+static bool IRAM_ATTR deck_vsync_done(esp_lcd_panel_handle_t, const esp_lcd_rgb_panel_event_data_t *, void *) {
+  ++deck_vsync_frames;
+  return false;
+}
 static uint16_t *deck_fbs[2] = {};
 static uint8_t deck_back = 1;
 static void *deck_partial_buffer = nullptr;
@@ -23,6 +28,10 @@ static bool IRAM_ATTR deck_frame_done(esp_lcd_panel_handle_t, const esp_lcd_rgb_
   xSemaphoreGiveFromISR(deck_frame_sem, &wake);
   return wake == pdTRUE;
 }
+#ifdef EKRAN_5INCH
+#include "deck_rgb_small.h"
+#else
+static void deck_rgb_restart() {ESP_ERROR_CHECK(esp_lcd_rgb_panel_restart(deck_panel));}
 static void deck_rgb_flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
   uint64_t started = esp_timer_get_time();
   const size_t width = area->x2-area->x1+1;
@@ -154,7 +163,8 @@ static lv_display_t *deck_rgb_begin() {
   c.de_gpio_num=40;c.pclk_gpio_num=42;c.disp_gpio_num=-1;
   const int pins[16]={8,3,46,9,1, 5,6,7,15,16,4, 45,48,47,21,14};
   memcpy(c.data_gpio_nums,pins,sizeof(pins));
-  c.timings.pclk_hz=14000000;
+  // Lower clocks can put this panel into a white/color-cycle failure state.
+  c.timings.pclk_hz=16000000;
   c.timings.h_res=PANEL_WIDTH;c.timings.v_res=PANEL_HEIGHT;
   c.timings.hsync_front_porch=10;c.timings.hsync_pulse_width=4;c.timings.hsync_back_porch=40;
   c.timings.vsync_front_porch=8;c.timings.vsync_pulse_width=8;c.timings.vsync_back_porch=8;
@@ -185,6 +195,7 @@ static lv_display_t *deck_rgb_begin() {
   ESP_ERROR_CHECK(esp_lcd_new_rgb_panel(&c, &deck_panel));
   esp_lcd_rgb_panel_event_callbacks_t callbacks = {};
   callbacks.on_frame_buf_complete = deck_frame_done;
+  callbacks.on_vsync = deck_vsync_done;
   ESP_ERROR_CHECK(esp_lcd_rgb_panel_register_event_callbacks(deck_panel, &callbacks, nullptr));
   ESP_ERROR_CHECK(esp_lcd_panel_reset(deck_panel));
   ESP_ERROR_CHECK(esp_lcd_panel_init(deck_panel));
@@ -203,15 +214,25 @@ static lv_display_t *deck_rgb_begin() {
   if(!draw) {draw_bytes=SCREEN_WIDTH*10*2;draw=heap_caps_malloc(draw_bytes,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);}
   assert(draw);
   deck_partial_buffer=draw;deck_partial_bytes=draw_bytes;
+#ifdef EKRAN_5INCH
+  // Render into the retired framebuffer directly. LVGL synchronizes damage
+  // after frame completion, avoiding the extra SRAM-to-PSRAM copy per flush.
+  deck_direct_mode=true;
+  lv_display_set_buffers(d,deck_fbs[deck_back],deck_fbs[deck_back^1],PANEL_WIDTH*PANEL_HEIGHT*2,LV_DISPLAY_RENDER_MODE_DIRECT);
+  lv_display_set_flush_cb(d,deck_rgb_flush_direct);
+#else
   lv_display_set_buffers(d,draw,nullptr,draw_bytes,LV_DISPLAY_RENDER_MODE_PARTIAL);
   lv_display_set_flush_cb(d, deck_rgb_flush);
+#endif
   lv_timer_set_period(lv_display_get_refr_timer(d), 5);
   lv_timer_set_period(lv_anim_get_timer(), 5);
   Serial.printf("[rgb] %luMHz, double framebuffer, 20-line bounce, SRAM partial RGB565; draw_bytes=%u internal free=%u PSRAM=%u\n", (unsigned long)(c.timings.pclk_hz/1000000), (unsigned)draw_bytes, ESP.getFreeHeap(), ESP.getFreePsram());
+  Serial.printf("[render] %s\n",deck_direct_mode?"DIRECT":"SRAM PARTIAL");
   return d;
 }
+#endif
 static void deck_rgb_stats() {
-  static uint32_t last = 0, scans = 0, frames = 0, times = 0;
+  static uint32_t last = 0, scans = 0, frames = 0, times = 0, vsyncs = 0;
   uint32_t now = millis();
   if (now - last < 5000) return;
   uint32_t count = deck_draw_frames - frames;
@@ -219,6 +240,13 @@ static void deck_rgb_stats() {
     (deck_scan_frames-scans)*1000.0/(now-last), count*1000.0/(now-last),
     count ? (deck_flush_us-times)/1000.0/count : 0.0, deck_flush_max/1000.0, ESP.getFreeHeap(), ESP.getMinFreeHeap());
   last=now; scans=deck_scan_frames; frames=deck_draw_frames; times=deck_flush_us; deck_flush_max=0;
+  Serial.printf("[rgb-health] vsync=%lu frame-complete=%lu mode=%s\n",(unsigned long)(deck_vsync_frames-vsyncs),(unsigned long)deck_scan_frames,deck_direct_mode?"DIRECT":"PARTIAL");
+  vsyncs=deck_vsync_frames;
+#ifdef EKRAN_5INCH
+  uint32_t vs=0,mn=0,mx=0,late=0;
+  rgb44_stats(deck_small_panel,&vs,&mn,&mx,&late);
+  Serial.printf("[rgb44] frames=%lu period=%lu..%lu us dma_late=%lu\n",(unsigned long)vs,(unsigned long)mn,(unsigned long)mx,(unsigned long)late);
+#endif
 }
 
 static lv_obj_t *deck_bench = nullptr, *deck_fps_label = nullptr;
