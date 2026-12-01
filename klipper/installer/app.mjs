@@ -1,6 +1,7 @@
 import {saveToSerial} from './serial-setup.mjs';
 import {parseConfigs} from './config-parser.mjs';
 const $=id=>document.getElementById(id);
+$('utc-offset').value=-new Date().getTimezoneOffset();
 const boards=await fetch('./boards.json').then(r=>r.json());
 for(const b of boards){const option=new Option(b.name,b.id);$('board').add(option);}
 let selection=0;
@@ -26,7 +27,7 @@ $('configs').addEventListener('change',e=>importFiles(e.target.files));
 $('drop').addEventListener('dragover',e=>e.preventDefault());$('drop').addEventListener('drop',e=>{e.preventDefault();importFiles(e.dataTransfer.files);});
 $('setup').addEventListener('submit',async e=>{
  e.preventDefault();if(!navigator.serial){$('setup-status').textContent='Web Serial is unavailable. Use desktop Chrome or Edge over HTTPS or localhost.';return;}
- const data=Object.fromEntries(new FormData(e.target));data.op='configure';data.host=data.host.trim();data.port=Number(data.port);
+ const data=Object.fromEntries(new FormData(e.target));data.op='configure';data.host=data.host.trim();data.port=Number(data.port);data.utcOffsetMinutes=Number(data.utcOffsetMinutes);
  if(/[\s/:]/.test(data.host)){$('setup-status').textContent='Enter only the hostname or IP; put the port in its own field.';return;}
  $('save').disabled=true;
  try{

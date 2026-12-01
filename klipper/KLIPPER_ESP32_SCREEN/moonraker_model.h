@@ -4,6 +4,7 @@
 static std::vector<String> moon_objects,moon_macros;
 static String chamber_object,aux_object,light_object,active_extruder="extruder";
 static String configured_chamber,configured_aux,configured_light;
+static String moon_printer_name;
 static bool moon_has(const String &n){return std::find(moon_objects.begin(),moon_objects.end(),n)!=moon_objects.end();}
 static String object_name(const String &s){int p=s.indexOf(' ');return p<0?s:s.substring(p+1);}
 static bool name_contains(const String &s,const char *part){String n=s;n.toLowerCase();return n.indexOf(part)>=0;}
@@ -77,9 +78,11 @@ static void moon_ui_event(const char *kind,const char *text) {
   if(error){Serial.printf("[moon] JSON %s: %s\n",kind,error.c_str());ui_console_line(UI_CON_ERR,"Invalid Moonraker response");return;}
   if(!d["error"].isNull()){String message=d["error"]["message"]|"Moonraker rejected the request";ui_console_line(UI_CON_ERR,message.c_str());ui_toast(message.c_str());return;}
   JsonVariant r=d["result"];
-  if(!strcmp(kind,"objects"))moon_discover(r["objects"].as<JsonArray>());
+  if(!strcmp(kind,"objects")){moon_printer_name="";moon_discover(r["objects"].as<JsonArray>());}
   else if(!strcmp(kind,"status"))moon_status(r["status"].as<JsonObject>());
-  else if(!strcmp(kind,"info")){ui_set_printer_name(r["hostname"]|"Klipper");ui_sys_host(r["hostname"]|"");ui_wifi_test_line("Moonraker connected");}
+  else if(!strcmp(kind,"info")){if(moon_printer_name.isEmpty())ui_set_printer_name(r["hostname"]|"Klipper");ui_sys_host(r["hostname"]|"");ui_wifi_test_line("Moonraker connected");}
+  else if(!strcmp(kind,"printer_name")){moon_printer_name=r["value"].as<String>();moon_printer_name.trim();if(moon_printer_name.length()){ui_set_printer_name(moon_printer_name.c_str());Serial.printf("[printer] display name: %s\n",moon_printer_name.c_str());}}
+  else if(!strcmp(kind,"clock")){JsonArray samples=r["moonraker_stats"].as<JsonArray>();if(samples.size())moon_clock_sync(samples[samples.size()-1]["time"]|0.0);}
   else if(!strcmp(kind,"config")){
     JsonObject c=r["status"]["configfile"]["settings"].as<JsonObject>();
     ui_objs_bed(c["stepper_x"]["position_max"]|200,c["stepper_y"]["position_max"]|200);

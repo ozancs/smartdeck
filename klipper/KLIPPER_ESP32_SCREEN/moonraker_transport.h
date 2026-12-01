@@ -26,7 +26,7 @@ static String moon_encode(const String &s) {
 }
 static void moon_worker(void *) {
   String host,api,ssid,pass,query;
-  uint16_t port=7125;uint32_t poll=0,connect_at=0,discover_at=0;
+  uint16_t port=7125;uint32_t poll=0,connect_at=0,discover_at=0,clock_poll=millis()-60000;
   bool discovered=false;
   auto emit=[](const char *kind,const String &value){moon_send_queue(moon_out,kind,value);};
   auto request=[&](const char *method,const String &path,const String &body,String &answer)->int {
@@ -49,7 +49,7 @@ static void moon_worker(void *) {
         if(err){emit("error","Invalid connection settings");continue;}
         ssid=cfg["ssid"].as<String>();pass=cfg["password"].as<String>();
         host=cfg["host"].as<String>();api=cfg["apiKey"].as<String>();port=cfg["port"]|7125;
-        discovered=false;moon_online=false;connect_at=millis();discover_at=0;
+        discovered=false;moon_online=false;connect_at=millis();discover_at=0;clock_poll=millis()-60000;
         WiFi.disconnect(false);WiFi.mode(WIFI_STA);WiFi.setSleep(false);
         if(ssid.length())WiFi.begin(ssid.c_str(),pass.c_str());
         emit("connection","Connecting to Wi-Fi");continue;
@@ -93,12 +93,22 @@ static void moon_worker(void *) {
       }
       query="";serializeJson(q,query);discovered=true;
       String info;if(request("GET","/printer/info","",info)==200)emit("info",info);
+      const char *name_paths[]={"/server/database/item?namespace=mainsail&key=general.printername","/server/database/item?namespace=fluidd&key=uiSettings.general.instanceName"};
+      for(const char *path:name_paths){String answer;JsonDocument identity;
+        if(request("GET",path,"",answer)==200 && !deserializeJson(identity,answer) && identity["result"]["value"].is<const char*>()) {
+          String name=identity["result"]["value"].as<String>();name.trim();
+          if(name.length()){emit("printer_name",answer);break;}
+        }
+      }
       String config;if(request("POST","/printer/objects/query","{\"objects\":{\"configfile\":[\"settings\"]}}",config)==200)emit("config",config);
     }
     if(discovered && millis()-poll>=500) {
       poll=millis();String answer;int code=request("POST","/printer/objects/query",query,answer);
       if(code==200) {moon_online=true;emit("status",answer);}
       else {moon_online=false;discovered=false;emit("connection","Moonraker disconnected; reconnecting");}
+    }
+    if(discovered && millis()-clock_poll>=60000){clock_poll=millis();String answer;
+      if(request("GET","/machine/proc_stats","",answer)==200)emit("clock",answer);
     }
   }
 }

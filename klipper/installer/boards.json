@@ -3,7 +3,7 @@
     "id": "JC8048W550",
     "name": "JC8048W550 \u2014 16 MB flash",
     "build": true,
-    "status": "Moonraker development firmware boots and touch calibration responds. Image drift and brightness are under active investigation; not yet tested and working."
+    "status": "Moonraker connection and touch calibration verified. User confirmed the page-transition image-breaking fix on dev7. Brightness and complete feature validation remain pending."
   },
   {
     "id": "ESP32-8048S070C",

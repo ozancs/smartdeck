@@ -28,7 +28,7 @@ extern "C" {
 /* ---- kurulum ---- */
 #define UI_THEME_N 16   /* tema sayisi (Settings > Theme listesi) */
 #define UI_SPOOL_MAX 12 /* Spoolman makara listesi ust siniri */
-#define UI_DECK_VER "3.0-moonraker-dev7"   /* System Health > Firmware satirinda gorunur */
+#define UI_DECK_VER "3.0-moonraker-dev8"   /* System Health > Firmware satirinda gorunur */
 void ui_deck_prefs(int bright_pct, uint16_t scroff_idx, uint16_t dsleep_idx,
                    int theme /*0..14*/, int saver_on);
 /* WiFi/baglanti tercihlerini NVS'ten UI modeline ver (init'ten ONCE cagir) */
@@ -106,7 +106,7 @@ bool ui_on_move_page(void);    /* jog sadece Move sayfasinda aktif */
 float ui_move_step(void);      /* ekranda secili step (mm) */
 
 /* ---- saat + ekran koruyucu ---- */
-void ui_set_clock(const char *hhmm);   /* hub 'clock' anahtari (HH:MM) */
+void ui_set_clock(const char *hhmm);   /* Moonraker-synchronized local clock (HH:MM) */
 void ui_saver_show(void);              /* ino idle zamanlayicisi cagirir */
 
 /* ---- wifi kurulum sayfasi (ino -> UI) ---- */

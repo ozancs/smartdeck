@@ -54,4 +54,12 @@ Dev7 small-board build and app-only flash succeeded, with flash hash verified. S
 
 The unchanged standard-driver branch also compiled successfully for ESP32-8048S070C as dev7. That board was not flashed. The other six RGB targets have not been rebuilt locally for dev7.
 
+The user subsequently confirmed that the image breaking stopped on dev7. This verifies the reported display fix on the connected JC8048W550, not every feature or board. Clock remained blank and the display name showed the Linux hostname; those are addressed separately in dev8.
+
+## Dev8 identity and clock
+
+Read-only Moonraker checks found `hostname=klipper`, while both Mainsail `general.printername` and Fluidd `uiSettings.general.instanceName` contain the configured display name. Firmware now prefers Mainsail, then Fluidd, then hostname; the Linux hostname remains in system health. Clock synchronization uses the latest Unix timestamp from `/machine/proc_stats`, with local monotonic ticking between minute refreshes. The USB installer supplies an editable browser UTC offset in minutes; an unconfigured offset defaults to UTC. It is fixed-offset, so users in DST regions must save again when their offset changes.
+
+Dev8 compiled and flashed to JC8048W550 with hash verification. Serial confirmed the configured display name and a synchronized local clock after setting this device's UTC offset to +180 minutes. Reboot retained the offset, rediscovered the name and synchronized time again. The RGB44 driver remained unchanged. Seven installer tests and JavaScript syntax checks passed. The preceding dev7 full eight-target GitHub build passed in run 46648089560.
+
 GitHub Actions run 46640009113 passed all seven installer tests, all eight dev4 RGB builds and Pages artifact upload after the assembler configuration fix. Deployment was not run.

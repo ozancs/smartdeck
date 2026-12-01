@@ -8,6 +8,7 @@
 #include "board_io.h"
 #include "deck_rgb.h"
 #include "deck_touch.h"
+#include "moonraker_clock.h"
 #include "moonraker_transport.h"
 #include "moonraker_model.h"
 
@@ -69,6 +70,8 @@ static void serial_configure(const String &line) {
   if(deserializeJson(d,line) || d["op"]!="configure") {Serial.println("{\"ok\":false,\"error\":\"Invalid request\"}");return;}
   String host=d["host"]|"",ssid=d["ssid"]|"",password=d["password"]|"",api=d["apiKey"]|"";
   int port=d["port"]|7125;
+  int offset=d["utcOffsetMinutes"]|moon_clock_offset_minutes;
+  if(offset < -720 || offset > 840){Serial.println("{\"ok\":false,\"error\":\"Invalid UTC offset\"}");return;}
   if(host.isEmpty()||host.length()>128||host.indexOf('/')>=0||host.indexOf(':')>=0||host.indexOf(' ')>=0||ssid.isEmpty()||ssid.length()>32||password.length()>64||api.length()>128||port<1||port>65535){Serial.println("{\"ok\":false,\"error\":\"Invalid connection settings\"}");return;}
   const char *roles[]={"chamber","aux","light"};
   for(auto role:roles) {
@@ -76,6 +79,7 @@ static void serial_configure(const String &line) {
     if(name.length()>120||name.indexOf('\n')>=0||name.indexOf('\r')>=0||name.indexOf('\"')>=0){Serial.println("{\"ok\":false,\"error\":\"Invalid object name\"}");return;}
   }
   deck_wifi_save(ssid.c_str(),password.c_str(),host.c_str(),port);deck_wifi_api_save(api.c_str());
+  moon_clock_offset_minutes=offset;prefs.putInt("utc_offset",offset);
   configured_chamber=d["chamber"]|"";configured_aux=d["aux"]|"";configured_light=d["light"]|"";
   prefs.putString("chamber",configured_chamber);prefs.putString("aux",configured_aux);prefs.putString("light",configured_light);
   ui_wifi_prefs(1,cfg_ssid.c_str(),cfg_password.c_str(),cfg_host.c_str(),cfg_port);ui_wifi_api_pref(cfg_api.c_str());
@@ -85,6 +89,7 @@ void setup(){
   Serial.begin(115200);deck_board_begin();
   heap_caps_malloc_extmem_enable(1024);
   prefs.begin("moon_deck",false);
+  moon_clock_offset_minutes=prefs.getInt("utc_offset",0);
   // One-time migration on this device; no credentials are compiled into firmware.
   if(!prefs.isKey("ssid")) {
     Preferences old;
@@ -133,7 +138,7 @@ void setup(){
   moon_start(connection_json());Serial.printf("[boot] SmartDeck Klipper %s board=%s Wi-Fi/Moonraker only\n",UI_DECK_VER,DECK_BOARD_ID);
 }
 void loop(){
-  lv_timer_handler();touch_calibration_update();moon_service();deck_rgb_stats();
+  lv_timer_handler();touch_calibration_update();moon_service();moon_clock_tick();deck_rgb_stats();
   if(brightness_save_at && (int32_t)(millis()-brightness_save_at)>=0 && !tp.isTouched){brightness_save_at=0;prefs.putInt("bright",cfg_brightness);deck_rgb_restart();}
 
   static const uint32_t off_ms[]={0,30000,60000,120000,300000,600000};
@@ -144,6 +149,8 @@ void loop(){
   while(Serial.available()){char c=Serial.read();if(c=='\n'){
     if(line.startsWith("{"))serial_configure(line);
     else if(line=="identify")Serial.printf("{\"board\":\"%s\",\"version\":\"%s\"}\n",DECK_BOARD_ID,UI_DECK_VER);
+    else if(line=="clock-status"){char text[8];moon_clock_text(text,sizeof(text));Serial.printf("[clock] %s UTC offset=%d synced=%d\n",text,moon_clock_offset_minutes,(int)(moon_clock_epoch!=0));}
+    else if(line.startsWith("clock-zone ")){char *end=nullptr;long offset=strtol(line.c_str()+11,&end,10);if(end!=line.c_str()+11 && *end==0 && offset>=-720 && offset<=840){moon_clock_offset_minutes=offset;prefs.putInt("utc_offset",offset);Serial.printf("[clock] UTC offset saved: %ld\n",offset);}else Serial.println("[clock] invalid UTC offset");}
     else if(line=="status")Serial.printf("[connection] wifi=%d moonraker=%d calibration=%d host=%s brightness=%d heap=%u\n",(int)WiFi.status(),(int)moon_online.load(),(int)touch_calibrating,cfg_host.c_str(),cfg_brightness,ESP.getFreeHeap());
     else if(line.startsWith("backlight ")){int hz,pct;if(sscanf(line.c_str(),"backlight %d %d",&hz,&pct)==2 && hz>=100 && hz<=10000 && pct>=0 && pct<=100 && GFX_BL>=0){ledcChangeFrequency(GFX_BL,hz,BL_PWM_RESOLUTION);set_backlight(pct);Serial.printf("[backlight] %d Hz %d percent\n",hz,pct);}}
     else if(line=="rgb-restart")deck_rgb_restart();
