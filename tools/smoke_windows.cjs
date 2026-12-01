@@ -31,6 +31,11 @@ async function main() {
       if (message.id === 1) resolve(message.result);
     };});
     const expression = `(async () => {
+      for (let attempt = 0; attempt < 120; attempt++) {
+        if (document.readyState === 'complete' && typeof cfg !== 'undefined' && cfg && document.querySelector('#grid .btn')) break;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      if (typeof cfg === 'undefined' || !cfg) throw Error('Editor initialization failed: ' + document.readyState + ' ' + location.href + ' scripts: ' + [...document.scripts].map(s=>s.src).join(','));
       const {app,system} = window.electronAPI;
       if (cfg.pageCount !== 3 || document.querySelectorAll('#grid img.icon-img[src^="data:"]').length !== 6)
         throw Error('Studio icon pages failed to load');

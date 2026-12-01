@@ -6,6 +6,8 @@ on:
       - 'JC8048W550/Arduino/**'
       - 'desktop/**'
       - 'tools/build_firmware.py'
+      - 'tools/smoke_windows.cjs'
+      - 'tools/test_studio.cjs'
       - '.github/workflows/firmware.yml'
 permissions:
   contents: read
