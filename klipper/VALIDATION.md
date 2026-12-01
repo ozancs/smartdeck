@@ -79,3 +79,5 @@ The installer is renamed Klipper SmartDeck, with screen/install and printer sett
 A scan requested while STA was attempting to connect failed without returning a terminal UI event, leaving the scan button stuck. The worker now owns retries, cancels an outstanding association before scanning, handles immediate failure and timeout, and resumes connection after scan completion. USB-provisioned settings also refresh already-open form fields, so Connect cannot overwrite them with stale values. Diagnostic serial commands report scan completion and the Wi-Fi disconnect reason, without logging passwords.
 
 JC8048W550 dev10 compiled and was app-flashed with hash verification, preserving settings. A device scan completed with five networks; the saved SSID was absent (disconnect reason 201). The user selected the actual network and confirmed Moonraker connected. Serial then reported Wi-Fi connected, Moonraker online and dma_late=0.
+
+After reboot, dev10 automatically reconnected to Wi-Fi and Moonraker and rediscovered the printer display name, with dma_late=0.

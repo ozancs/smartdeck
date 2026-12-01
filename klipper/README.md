@@ -26,7 +26,7 @@ Use `--arduino-cli` and `--config-file` for an isolated installation. Waveshare 
 
 ## USB setup and Pages
 
-The live site is published from the `gh-pages` branch, with the installer under `/klipper/`. JC8048W550 currently serves the dev9 merged image built locally with the pinned Arduino toolchain, flashed in full and hash-verified on hardware. The other seven boards retain dev8 from successful GitHub Actions run `46650064510`, artifact `15490600075`. The public `release.json` records provenance per board, and `SHA256SUMS.txt` records image hashes. The GitHub Pages URL redirects to the account's `oznlab.com` domain.
+The live site is published from the `gh-pages` branch, with the installer under `/klipper/`. JC8048W550 currently serves the dev10 merged image built locally with the pinned Arduino toolchain. Its application was flashed and hash-verified on hardware, Wi-Fi scan and reconnection tested, and the merged image checked for the validated QIO bootloader and blank factory NVS. The other seven boards retain dev8 from successful GitHub Actions run `46650064510`, artifact `15490600075`. The public `release.json` records provenance per board, and `SHA256SUMS.txt` records image hashes. The GitHub Pages URL redirects to the account's `oznlab.com` domain.
 
 For local previews, serve `installer/` from localhost. The **Build Klipper installer** workflow builds all images and produces a complete Pages artifact. Update `gh-pages` from a verified artifact to retain the current branch-based publishing configuration. The workflow's explicit deploy option is only for repositories configured for GitHub Actions Pages publishing; do not switch the live publishing source accidentally.
 
