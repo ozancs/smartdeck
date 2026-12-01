@@ -26,16 +26,33 @@ async function main() {
     assert.ok(renderer, 'The packaged editor did not open');
     socket = new WebSocket(renderer.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {socket.onopen = resolve; socket.onerror = reject;});
-    const response = new Promise(resolve => {socket.onmessage = event => {
-      const message = JSON.parse(event.data);
-      if (message.id === 1) resolve(message.result);
-    };});
-    const expression = `(async () => {
-      for (let attempt = 0; attempt < 120; attempt++) {
-        if (document.readyState === 'complete' && typeof cfg !== 'undefined' && cfg && document.querySelector('#grid .btn')) break;
-        await new Promise(resolve => setTimeout(resolve, 100));
+    let requestId = 0;
+    function evaluate(expression) {
+      const id = ++requestId;
+      return new Promise((resolve,reject) => {
+        const timeout = setTimeout(() => reject(Error('Renderer evaluation timed out')),20000);
+        socket.onmessage = event => {
+          const message = JSON.parse(event.data);
+          if (message.id !== id) return;
+          clearTimeout(timeout);
+          if (message.error) reject(Error(message.error.message));
+          else if (message.result.exceptionDetails) reject(Error(JSON.stringify(message.result.exceptionDetails)));
+          else resolve(message.result.result.value);
+        };
+        socket.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}));
+      });
+    }
+    let ready = false;
+    for (let attempt = 0; attempt < 120 && !ready; attempt++) {
+      try {
+        ready = await evaluate("document.readyState === 'complete' && typeof cfg !== 'undefined' && !!cfg && !!document.querySelector('#grid .btn')");
+      } catch (error) {
+        if (!/context|navigat/i.test(error.message)) throw error;
       }
-      if (typeof cfg === 'undefined' || !cfg) throw Error('Editor initialization failed: ' + document.readyState + ' ' + location.href + ' scripts: ' + [...document.scripts].map(s=>s.src).join(','));
+      if (!ready) await delay(200);
+    }
+    assert.ok(ready,'Editor did not finish creating its grid');
+    const expression = `(async () => {
       const {app,system} = window.electronAPI;
       if (cfg.pageCount !== 3 || document.querySelectorAll('#grid img.icon-img[src^="data:"]').length !== 6)
         throw Error('Studio icon pages failed to load');
@@ -51,11 +68,7 @@ async function main() {
       return {version: await app.getVersion(), ports: Array.isArray(await system.listSerialPorts()),
         models: boards.filter(board => board.folder && board.documentation).map(board => board.id)};
     })()`;
-    socket.send(JSON.stringify({id: 1, method: 'Runtime.evaluate',
-      params: {expression, awaitPromise: true, returnByValue: true}}));
-    const reply = await Promise.race([response, delay(20000, null, {ref:false})]);
-    assert.ok(reply && !reply.exceptionDetails, JSON.stringify(reply?.exceptionDetails));
-    const result = reply.result.value;
+    const result = await evaluate(expression);
     const catalogPath = path.resolve(path.dirname(exe), process.platform === 'darwin' ? '../Resources' : 'resources', 'assets', 'firmware');
     const catalog = JSON.parse(fs.readFileSync(path.join(catalogPath, 'boards.json')));
     assert.equal(result.version, require('../desktop/package.json').version);
