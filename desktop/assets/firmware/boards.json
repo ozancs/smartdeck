@@ -1,0 +1,46 @@
+[
+  {
+    "id": "JC8048W550",
+    "name": "Guition JC8048W550 · 5″ · 800 × 480 · GT911",
+    "folder": "JC8048W550",
+    "chip": "esp32s3",
+    "flash_mode": "dio",
+    "flash_freq": "80m",
+    "boot_addr": "0x0"
+  },
+  {
+    "id": "ESP32-2432S028R",
+    "name": "ESP32-2432S028R (reference only)",
+    "folder": null
+  },
+  {
+    "id": "ESP32-3248S035C",
+    "name": "ESP32-3248S035C (reference only)",
+    "folder": null
+  },
+  {
+    "id": "ESP32-8048S043C",
+    "name": "ESP32-8048S043C (reference only)",
+    "folder": null
+  },
+  {
+    "id": "ESP32-8048S050C",
+    "name": "ESP32-8048S050C (reference only)",
+    "folder": null
+  },
+  {
+    "id": "ESP32-8048S070C",
+    "name": "ESP32-8048S070C (reference only)",
+    "folder": null
+  },
+  {
+    "id": "Waveshare ESP32-S3-Touch-LCD-4.3",
+    "name": "Waveshare ESP32-S3-Touch-LCD-4.3 (reference only)",
+    "folder": null
+  },
+  {
+    "id": "Waveshare ESP32-S3-Touch-LCD-7",
+    "name": "Waveshare ESP32-S3-Touch-LCD-7 (reference only)",
+    "folder": null
+  }
+]

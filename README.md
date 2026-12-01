@@ -1,32 +1,53 @@
-# SmartDeck v2.5.1
+# SmartDeck
 
-<img width="2068" height="1741" alt="Ekran görüntüsü 2025-12-06 211021" src="https://github.com/user-attachments/assets/ebf281c7-dcad-42d6-8602-d9dad1fda417" />
+![SmartDeck editor with an After Effects page](docs/editor.png)
 
 <div align="center">
 
 **A powerful, customizable macro deck application for Windows**
 
 [![Release](https://img.shields.io/github/v/release/ozancs/smartdeck)](https://github.com/ozancs/smartdeck/releases)
+[![License](https://img.shields.io/github/license/ozancs/smartdeck)](LICENSE)
 
 </div>
 
 ---
 
-## 📖 Overview
+## Overview
 
 SmartDeck transforms ESP32-based touch screens into powerful macro control panels. Create custom buttons to execute keyboard shortcuts, launch applications, control media, run scripts, build multi-action sequences, and much more. Perfect for streamers, content creators, developers, and power users.
 
 ---
 
-## 🖥️ Supported Devices
+## Desktop source
+
+Open [desktop](desktop) for the Electron main process, preload bridge, editor, translations and bundled presets. Use Windows x64, Node.js and the Visual Studio C++ build tools for native dependencies.
+
+```powershell
+cd desktop
+npm ci
+npm run rebuild
+npm start
+npm run build -- --win nsis --publish never
+```
+
+For full media and firmware functionality, copy the `resources/assets` directory from the Windows release into `desktop/assets` before building, preserving the source tree’s `firmware/boards.json`. This supplies NirCmd, esptool and the bundled firmware images.
+
+### Add an application
+
+Copy [the After Effects preset](desktop/presets/after_effects.json), give it a unique `meta.id` and name, and edit its buttons. Each shortcut has a label, a type of `key`, and platform-specific `combos.win` and `combos.mac`. Put the JSON in the plugins folder opened from the app, then restart SmartDeck. Use a Script button for a program that exposes a CLI. Share the JSON along with any required scripts.
+
+## Supported Devices
+
+See the [display reference and CYD pin map](docs/displays.md) for board revisions and manufacturer documents.
 
 | Device | Description |
 |--------|-------------|
 | **Guition JC8048W550** | 5" 800x480 Capacitive, ESP32-S3 ([AliExpress](https://www.aliexpress.us/item/3256806529267135.html)) |
 
-> ⚠️ **Important**: SmartDeck is designed and optimized specifically for the **Guition JC8048W550** display. All 3D printed enclosure files, rotary encoder mounting, and default configurations are tailored for this device.
+> **Important**: SmartDeck is designed and optimized specifically for the **Guition JC8048W550** display. All 3D printed enclosure files, rotary encoder mounting, and default configurations are tailored for this device.
 
-### 🔧 Adapting for Other Displays
+### Adapting for Other Displays
 
 SmartDeck is open source and can be adapted for other ESP32-based displays. To use a different screen:
 
@@ -37,13 +58,13 @@ SmartDeck is open source and can be adapted for other ESP32-based displays. To u
    - `Arduino_GFX_dev_device.h` - Display driver and initialization settings
 4. Compile and upload to your device
 
-> 💡 Community contributions for other displays are welcome! If you successfully adapt SmartDeck for a different screen, consider submitting a PR.
+> Community contributions for other displays are welcome! If you successfully adapt SmartDeck for a different screen, consider submitting a PR.
 
 ---
 
-## 🛒 Bill of Materials (BOM)
+## Bill of Materials (BOM)
 
-> ⚠️ **Note**: The following parts are required to build the complete SmartDeck with rotary encoder. The display itself is sold separately - see "Supported Devices" above.
+> **Note**: The following parts are required to build the complete SmartDeck with rotary encoder. The display itself is sold separately - see "Supported Devices" above.
 
 | Part | Description | Link |
 |------|-------------|------|
@@ -59,19 +80,19 @@ SmartDeck is open source and can be adapted for other ESP32-based displays. To u
 | **Soldering Iron** | For wiring and assembly | — |
 | **Tape** | Insulation tape for cable management | — |
 
-### 🖨️ 3D Printed Parts
+### 3D Printed Parts
 
 STL files for the enclosure are available in the `/3d_print_files` folder.
 
 ---
-![WhatsApp Image 2025-12-06 at 21 16 12](https://github.com/user-attachments/assets/f84371b4-a4a0-4a22-b15e-b090b8de46da)
+![JC8048W550 inside the printed enclosure, with wiring labels](docs/enclosure.jpg)
 
 
-## ✨ Key Features
+## Key Features
 
-### 🎮 **13 Button Action Types**
+### **13 Button Action Types**
 
-<img width="2067" height="1737" alt="Ekran görüntüsü 2025-12-06 211035" src="https://github.com/user-attachments/assets/bb0dc818-fc07-42e8-b35a-f049680b0558" />
+![Button editor](docs/button.png)
 
 | Action | Description |
 |--------|-------------|
@@ -89,7 +110,7 @@ STL files for the enclosure are available in the `/3d_print_files` folder.
 | **Sound** | Play audio files with volume control |
 | **Multi-Action** | Chain multiple actions in sequence |
 
-### 🔗 **Multi-Action Builder**
+### **Multi-Action Builder**
 
 Create complex macros by chaining actions together:
 
@@ -106,7 +127,7 @@ Create complex macros by chaining actions together:
 
 Drag & drop interface for easy sequence building.
 
-### 🎛️ **Rotary Encoder Support**
+### **Rotary Encoder Support**
 
 - Volume control, scrolling, zooming
 - Customizable actions for clockwise/counter-clockwise
@@ -114,7 +135,7 @@ Drag & drop interface for easy sequence building.
 - Adjustable sensitivity
 - Modifier key combinations (ALT+Scroll, CTRL+Scroll)
 
-### 🎨 **Full Customization**
+### **Full Customization**
 
 - **100,000+ Icons** via Iconify integration
 - **Local Images** with built-in crop & scale editor
@@ -122,11 +143,11 @@ Drag & drop interface for easy sequence building.
 - **Text Positioning** - Top, middle, bottom alignment
 - **Per-Button Styling** - Every button fully customizable
 
-### 🌍 **7 Languages**
+### **7 Languages**
 
 English • Türkçe • Deutsch • Español • Français • 日本語 • 中文
 
-### ⚡ **Smart Features**
+### **Smart Features**
 
 - **Auto-Connect** - Automatic device detection and reconnection
 - **Smart Upload** - Only uploads changed files (faster sync)
@@ -137,7 +158,7 @@ English • Türkçe • Deutsch • Español • Français • 日本語 • �
 - **Drag & Drop** - Reorder buttons and pages intuitively
 - **System Tray** - Minimize to tray, start minimized option
 
-### 📦 **Built-in Presets**
+### **Built-in Presets**
 
 Ready-to-use shortcuts for:
 
@@ -150,7 +171,7 @@ Ready-to-use shortcuts for:
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Requirements
 
@@ -162,12 +183,12 @@ Ready-to-use shortcuts for:
 1. Download latest release from [Releases](https://github.com/ozancs/smartdeck/releases)
 2. Run installer
 3. Connect device via USB
-4. Flash firmware using **⚡ Install Firmware** button
+4. Flash firmware using **Install Firmware** button
 5. Start creating!
 
 ---
 
-## 🔧 How It Works
+## How It Works
 
 ```
 ┌─────────────────┐     USB/Serial     ┌──────────────────┐
@@ -191,9 +212,9 @@ Ready-to-use shortcuts for:
 
 ---
 
-## ⚙️ Settings
+## Settings
 
-<img width="2062" height="1731" alt="Ekran görüntüsü 2025-12-06 211042" src="https://github.com/user-attachments/assets/b171f1df-1219-4e9b-91e4-100e76ec5a79" />
+
 
 | Category | Options |
 |----------|---------|
@@ -207,34 +228,34 @@ Ready-to-use shortcuts for:
 
 ---
 
-## 🛠️ Firmware Installation
+## Firmware Installation
 
-1. Click **⚡ Install Firmware**
+1. Click **Install Firmware**
 2. Select screen model
 3. Choose COM port
 4. Click **START FLASHING**
 5. Wait for completion (~60 seconds)
 
-> ⚠️ Do not unplug during flashing!
+> Do not unplug during flashing!
 
 ---
 
-## 📝 What's New in v2.5.1
+## What's New in v2.5.1
 
-- ✅ Multi-Action Builder with drag & drop
-- ✅ Rotary encoder support with LED feedback
-- ✅ Preview/Test mode (right-click menu)
-- ✅ Start minimized to system tray
-- ✅ Unicode path support (Turkish characters, etc.)
-- ✅ App-based automatic page switching
-- ✅ Smart upload (only changed files)
-- ✅ Serial debug monitor
-- ✅ Improved auto-reconnect stability
-- ✅ Full internationalization for all UI elements
+- Multi-Action Builder with drag & drop
+- Rotary encoder support with LED feedback
+- Preview/Test mode (right-click menu)
+- Start minimized to system tray
+- Unicode path support (Turkish characters, etc.)
+- App-based automatic page switching
+- Smart upload (only changed files)
+- Serial debug monitor
+- Improved auto-reconnect stability
+- Full internationalization for all UI elements
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions welcome! 
 
@@ -242,11 +263,11 @@ Contributions welcome!
 - **Feature Requests**: Describe your idea in an issue
 - **New Device Support**: Fork, adapt firmware, submit PR
 
-## 📄 License
+## License
 
 This project is open source. See [LICENSE](LICENSE) for details.
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - [Iconify](https://iconify.design/) - Icon library
 - [NirCmd](https://www.nirsoft.net/utils/nircmd.html) - Audio control utilities
@@ -257,8 +278,8 @@ This project is open source. See [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-**[⬇️ Download](https://github.com/ozancs/smartdeck/releases)** • **[🐛 Report Bug](https://github.com/ozancs/smartdeck/issues)** • **[💡 Request Feature](https://github.com/ozancs/smartdeck/issues)**
+[Download](https://github.com/ozancs/smartdeck/releases) · [Issues](https://github.com/ozancs/smartdeck/issues)
 
-Made with ❤️ by [ozancs](https://github.com/ozancs)
+Maintained by [ozancs](https://github.com/ozancs)
 
 </div>

@@ -1,0 +1,91 @@
+{
+  "name": "smartdeck",
+  "version": "2.5.3",
+  "description": "Ozan's Smart Deck.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "rebuild": "electron-rebuild"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ozancs/smartdeck.git"
+  },
+  "keywords": [],
+  "author": "Ozan Sahin",
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.1",
+    "electron": "^31.2.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ozancs",
+        "repo": "smartdeck"
+      }
+    ],
+    "appId": "com.ozan.smartdeck",
+    "productName": "Smart Deck",
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "files": [
+      "**/*",
+      "!**/*.ts",
+      "!*.map",
+      "!package-lock.json",
+      "!dist",
+      "!out",
+      "!**/*.md",
+      "!.git",
+      "!.github",
+      "!.vscode",
+      "!arduino_codes",
+      "!backup",
+      "!src",
+      "!assets/**",
+      "!plugins/**",
+      "!presets/**"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets",
+        "filter": [
+          "**/*",
+          "!tools/espsecure.exe",
+          "!tools/espefuse.exe",
+          "!tools/esp_rfc2217_server.exe"
+        ]
+      },
+      {
+        "from": "plugins",
+        "to": "plugins",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "presets",
+        "to": "presets",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@jitsi/robotjs": "^0.6.0",
+    "active-win": "^8.2.1",
+    "electron-updater": "^6.6.2"
+  }
+}
