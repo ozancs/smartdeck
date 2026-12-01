@@ -110,7 +110,16 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm ci
-          npm run build -- --mac dmg --arm64 --publish never
+          npm run build -- --mac dir --arm64 --publish never
+          app='dist/mac-arm64/Smart Deck.app'
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          stage="$RUNNER_TEMP/SmartDeckDMG"
+          mkdir "$stage"
+          ditto "$app" "$stage/Smart Deck.app"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -quiet -volname SmartDeck -srcfolder "$stage" -format UDZO dist/SmartDeck-2.6.0-macOS-arm64.dmg
+          hdiutil verify dist/SmartDeck-2.6.0-macOS-arm64.dmg
       - name: Launch packaged editor and check firmware
         run: node tools/smoke_windows.cjs 'desktop/dist/mac-arm64/Smart Deck.app/Contents/MacOS/Smart Deck'
       - uses: actions/upload-artifact@v4

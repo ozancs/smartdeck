@@ -1,10 +1,10 @@
-# SmartDeck
+<p align="center"><img src="desktop/tray.png" width="96" height="96" alt="SmartDeck logo"></p>
 
-![SmartDeck editor with an After Effects page](docs/editor.png)
+![Three deck page mockups with action icons and page navigation](docs/preset-pages.svg)
 
 <div align="center">
 
-**A powerful, customizable macro deck application for Windows**
+**SmartDeck for Windows and macOS**
 
 [![Release](https://img.shields.io/github/v/release/ozancs/smartdeck)](https://github.com/ozancs/smartdeck/releases)
 [![License](https://img.shields.io/github/license/ozancs/smartdeck)](LICENSE)
@@ -37,9 +37,16 @@ For full media and firmware functionality, copy the `resources/assets` directory
 
 Copy [the After Effects preset](desktop/presets/after_effects.json), give it a unique `meta.id` and name, and edit its buttons. Each shortcut has a label, a type of `key`, and platform-specific `combos.win` and `combos.mac`. Put the JSON in the plugins folder opened from the app, then restart SmartDeck. Use a Script button for a program that exposes a CLI. Share the JSON along with any required scripts.
 
+## Studio controls
+
+- **Timeline jog.** In knob settings, select **Jog by frame (active editor)** for both directions. Slow turns move one frame and larger turns step through several. Premiere Pro and Resolve use their default frame shortcuts with the timeline focused. After Effects uses Page Up and Page Down, or its scripting API with the optional bridge below. Add the **Jog / Zoom** button from the After Effects preset to switch the dial between frames and timeline zoom.
+- **After Effects bridge.** Download [SmartDeck-Jog.jsx](desktop/integrations/SmartDeck-Jog.jsx). In After Effects, enable **Allow Scripts to Write Files and Access Network**, then choose **File → Scripts → Run Script File**. Run it once per AE session and open a composition. The dial adjusts the active composition time directly. The bridge exchanges frame counts through local files.
+- **OBS feedback.** Enable the WebSocket server in OBS, open **Studio** in SmartDeck, enter its port and password, and connect. Add **Record** and **Stream** from the OBS preset or use the Studio panel. Starting or stopping outputs from OBS also updates SmartDeck. The encoder ring turns red during recording, green during streaming, and returns to the page color when both stop.
+- **Device diagnostics.** Open **Studio → Read device** to see CPU, free heap, SD and uptime. Tap a physical button to identify its page and index. Rotate the encoder to see its angle and choose **Zero angle here** for a relative reading.
+
 ## Supported Devices
 
-The [Windows build](https://github.com/ozancs/smartdeck/actions/workflows/firmware.yml) packages the original JC8048W550 firmware and experimental display targets. The [display reference](docs/displays.md) lists supported revisions, manufacturer documents and the CYD pin map.
+The [desktop build](https://github.com/ozancs/smartdeck/actions/workflows/firmware.yml) packages the original JC8048W550 firmware and experimental display targets. The [display reference](docs/displays.md) lists supported revisions, manufacturer documents and the CYD pin map.
 
 | Device | Description |
 |--------|-------------|
@@ -175,13 +182,13 @@ Ready-to-use shortcuts for:
 
 ### Requirements
 
-- Windows 10/11
+- Windows 10/11 x64 or an Apple Silicon Mac
 - Guition JC8048W550 (or compatible ESP32 display)
 
 ### Installation
 
 1. Download latest release from [Releases](https://github.com/ozancs/smartdeck/releases)
-2. Run installer
+2. On Windows, run the installer. On Mac, open the DMG and drag Smart Deck to Applications. Grant Accessibility permission to send shortcuts. The macOS package is ad-hoc signed and not notarized.
 3. Connect device via USB
 4. Flash firmware using **Install Firmware** button
 5. Start creating!

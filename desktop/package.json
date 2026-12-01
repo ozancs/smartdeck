@@ -89,8 +89,11 @@
       ],
       "icon": "icon.icns",
       "category": "public.app-category.productivity",
-      "identity": "-"
-    }
+      "identity": null
+    },
+    "asarUnpack": [
+      "node_modules/active-win/main"
+    ]
   },
   "dependencies": {
     "@jitsi/robotjs": "^0.6.0",
