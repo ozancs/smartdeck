@@ -3,7 +3,7 @@
     "id": "JC8048W550",
     "name": "Guition JC8048W550 \u00b7 5 inch \u00b7 16 MB",
     "build": true,
-    "status": "Display, touch, brightness and Moonraker tested on this board. dev9 fixes the factory-install flash mode; final visual check pending. Motion and printing not tested."
+    "status": "Tested: display, touch, brightness and Moonraker. New USB setup verified on dev9; final display check pending. Printer motion and printing are untested."
   },
   {
     "id": "ESP32-8048S070C",

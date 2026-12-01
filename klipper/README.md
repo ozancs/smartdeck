@@ -22,11 +22,11 @@ python tools/build_klipper.py ESP32-8048S070C --output klipper/installer/firmwar
 node --test klipper/tests/*.test.mjs
 ```
 
-Use `--arduino-cli` and `--config-file` for an isolated installation. Waveshare profiles use 8 MB flash; the other current build targets use 16 MB flash. All require octal PSRAM. Do not flash a 16 MB image onto an 8 MB revision. The board label alone does not establish flash capacity.
+Use `--arduino-cli` and `--config-file` for an isolated installation. Waveshare profiles use 8 MB flash; the other current build targets use 16 MB flash. All require octal PSRAM. JC8048W550 uses the QIO bootloader, matching the validated device; app-only flashing does not validate a factory installer bootloader. Do not flash a 16 MB image onto an 8 MB revision. The board label alone does not establish flash capacity.
 
 ## USB setup and Pages
 
-The live site is published from the `gh-pages` branch, with the installer under `/klipper/`. Firmware dev8 comes from successful GitHub Actions run `46650064510`, artifact `15490600075`; the public `release.json` and `SHA256SUMS.txt` record provenance. The GitHub Pages URL redirects to the account's `oznlab.com` domain.
+The live site is published from the `gh-pages` branch, with the installer under `/klipper/`. JC8048W550 currently serves the dev9 merged image built locally with the pinned Arduino toolchain, flashed in full and hash-verified on hardware. The other seven boards retain dev8 from successful GitHub Actions run `46650064510`, artifact `15490600075`. The public `release.json` records provenance per board, and `SHA256SUMS.txt` records image hashes. The GitHub Pages URL redirects to the account's `oznlab.com` domain.
 
 For local previews, serve `installer/` from localhost. The **Build Klipper installer** workflow builds all images and produces a complete Pages artifact. Update `gh-pages` from a verified artifact to retain the current branch-based publishing configuration. The workflow's explicit deploy option is only for repositories configured for GitHub Actions Pages publishing; do not switch the live publishing source accidentally.
 
