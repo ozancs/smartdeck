@@ -93,7 +93,8 @@
     "disconnected": "已断开",
     "searching": "正在搜索...",
     "buttons": {
-      "refresh_title": "刷新"
+      "refresh_title": "刷新",
+      "disconnect": "断开连接"
     },
     "accessDenied": "访问被拒绝",
     "connect": "连接",

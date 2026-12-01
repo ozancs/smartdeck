@@ -93,7 +93,8 @@
     "disconnected": "切断",
     "searching": "検索中...",
     "buttons": {
-      "refresh_title": "更新"
+      "refresh_title": "更新",
+      "disconnect": "切断"
     },
     "accessDenied": "アクセス拒否",
     "connect": "接続",

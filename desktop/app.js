@@ -70,10 +70,7 @@ let connectedDeviceName = '';
 let portReader = null;
 let textDecoder = new TextDecoderStream();
 let isListening = false;
-let isAutoConnected = false;
-let autoConnectTimer = null;
-let lastConnectedPortInfo = null;
-const AUTO_CONNECT_INTERVAL = 3000;
+let selectingPort = false;
 
 // ESP Ready System - Upload sırasında komutları beklet
 let isEspReady = true;
@@ -91,107 +88,6 @@ let connectionState = ConnectionState.DISCONNECTED;
 // ============================================
 // AUTO-CONNECT FUNCTIONS
 // ============================================
-function startAutoConnect() {
-    if (autoConnectTimer) return;
-    console.log('[AutoConnect] Starting...');
-    connectionState = ConnectionState.SEARCHING;
-    updateConnectionUI(false, '');
-    
-    autoConnectTimer = setInterval(async () => {
-        if (connectedSerialPort) {
-            // Already connected
-            return;
-        }
-        await scanForDevice();
-    }, AUTO_CONNECT_INTERVAL);
-    
-    // Immediate first scan
-    scanForDevice();
-}
-
-function stopAutoConnect() {
-    if (autoConnectTimer) {
-        clearInterval(autoConnectTimer);
-        autoConnectTimer = null;
-        console.log('[AutoConnect] Stopped');
-    }
-}
-
-async function scanForDevice() {
-    if (connectedSerialPort) return;
-    
-    try {
-        const ports = await navigator.serial.getPorts();
-        if (ports.length === 0) return;
-        
-        for (const port of ports) {
-            if (connectedSerialPort) break; // Already connected
-            
-            try {
-                // Port zaten açık mı kontrol et
-                if (port.readable) {
-                    // Port açık ama biz bağlı değiliz - kapat ve yeniden aç
-                    try {
-                        await port.close();
-                        await new Promise(r => setTimeout(r, 100));
-                    } catch (e) {
-                        console.warn('[AutoConnect] Could not close existing port:', e.message);
-                        continue; // Bu portu atla
-                    }
-                }
-                
-                // Port'u aç
-                await port.open({ baudRate: 115200 });
-                
-                // Wait for boot
-                await new Promise(r => setTimeout(r, 500));
-                
-                // Send PING
-                const writer = port.writable.getWriter();
-                await writer.write(new TextEncoder().encode("PING_DECK\n"));
-                writer.releaseLock();
-                
-                // Wait for PONG with timeout
-                const pongReceived = await waitForPong(port, 1500);
-                
-                if (pongReceived) {
-                    // Success!
-                    connectedSerialPort = port;
-                    lastConnectedPortInfo = port.getInfo();
-                    connectionState = ConnectionState.CONNECTED;
-                    isAutoConnected = true;
-                    
-                    // Start listening
-                    startSerialListener(port);
-                    updateConnectionUI(true, connectedDeviceName);
-                    
-                    // Start active window monitoring for auto page switching
-                    startActiveWindowMonitoring();
-                    
-                    // Start weather auto-refresh
-                    startWeatherAutoRefresh();
-                    
-                    // ESP hazır, bekleyen komutları gönder
-                    isEspReady = true;
-                    flushPendingCommands();
-                    
-                    console.log('[AutoConnect] Connected to:', connectedDeviceName);
-                    stopAutoConnect();
-                    return;
-                } else {
-                    // Not our device, close
-                    await safeClosePort(port);
-                }
-            } catch (e) {
-                console.warn('[AutoConnect] Port error:', e.message);
-                try { await port.close(); } catch (x) {}
-            }
-        }
-    } catch (e) {
-        console.warn('[AutoConnect] Scan error:', e.message);
-    }
-}
-
 async function waitForPong(port, timeout) {
     let reader = null;
     let timeoutId = null;
@@ -256,7 +152,6 @@ async function safeClosePort(port) {
         console.warn('[SafeClose]', e.message);
     }
 }
-const AUTO_RECONNECT_DELAY = 3000;
 // Serial Write Queue Variables
 let isSerialWriting = false;
 const serialCommandQueue = [];
@@ -1888,7 +1783,6 @@ function getPlatformScriptPresets() {
 // let it stay as an empty Map for now so old codes don't break.
 let ICON_MAP = new Map();
 // ...
-let availableSerialPorts = []; // This line already exists
 
 // Global değişkenler dosyanın başında tanımlı (connectedSerialPort, portReader, vb.)
 
@@ -2326,6 +2220,7 @@ async function startSerialListener(port) {
     
     // Sync settings after 1 second
     setTimeout(() => {
+        if (connectedSerialPort !== port || !isListening) return;
         syncTimeWithDevice();
         syncSleepSettingsWithDevice();
         sendSerialCommand("GET_SYNC");
@@ -2378,104 +2273,21 @@ async function startSerialListener(port) {
         disconnectedDuringRead = true;
     } finally {
         isListening = false;
+        try { portReader?.releaseLock(); } catch {}
         portReader = null;
         console.log('[Serial] Listener stopped');
         
         // Eğer okuma sırasında disconnect olduysa, state'i temizle ve auto-connect başlat
-        if (disconnectedDuringRead && connectedSerialPort) {
+        if (disconnectedDuringRead && connectedSerialPort === port) {
             console.log('[Serial] Triggering disconnect due to read failure');
             connectedSerialPort = null;
             connectedDeviceName = '';
             connectionState = ConnectionState.DISCONNECTED;
             handleDisconnectUI('Disconnected', 'Connection lost');
-            startAutoConnect();
         }
     }
 }
 
-// UPDATED: Changes 'Connect' Button Text
-async function connectSerial() {
-    if (connectedSerialPort) {
-        console.warn("Already connected.");
-        return;
-    }
-
-    const selectEl = el('#serialPortSelect');
-    const connectBtn = el('#connectSerialBtn');
-    const disconnectBtn = el('#disconnectSerialBtn');
-    // const statusEl = el('#connectStatus'); // NO LONGER USED
-    const selectedIndex = parseInt(selectEl.value);
-
-    if (isNaN(selectedIndex) || !availableSerialPorts[selectedIndex]) {
-        // Instead of showing error message, make button 'Error' for 1 second
-        const originalText = connectBtn.textContent;
-        connectBtn.textContent = t('connection.selectPort');
-        connectBtn.classList.add('danger');
-        setTimeout(() => {
-            connectBtn.textContent = originalText;
-            connectBtn.classList.remove('danger');
-        }, 1500);
-        return;
-    }
-
-    try {
-        const port = availableSerialPorts[selectedIndex];
-        // statusEl.textContent = 'Connecting...'; // NO LONGER USED
-        connectBtn.textContent = t('connection.connecting'); // NEW
-        // statusEl.className = 'upload-status-message'; // NO LONGER USED
-        connectBtn.disabled = true;
-
-        await port.open({ baudRate: 115200 });
-        connectedSerialPort = port;
-        lastKnobRawAngle = null;
-        knobActionAccumulator = 0;
-        // Save port info for auto-reconnect
-        lastConnectedPortInfo = port.getInfo();
-
-        // statusEl.textContent = 'Connected. Identifying device...'; // NO LONGER USED
-        // statusEl.classList.add('success'); // NO LONGER USED
-        connectBtn.textContent = t('connection.identifying'); // NEW
-        connectBtn.style.display = 'none';
-        disconnectBtn.style.display = 'block';
-
-        startSerialListener(port);
-
-        const writer = port.writable.getWriter();
-        await writer.write(new TextEncoder().encode("PING_DECK\n"));
-        writer.releaseLock();
-
-    } catch (e) {
-        console.error(`Failed to open port: ${e.message}`);
-
-        // Better error messages based on error type
-        let errorMsg = t('alerts.connectionError');
-        let toastMsg = t('alerts.connectionError');
-
-        if (e.message.includes('already open') || e.message.includes('in use')) {
-            errorMsg = t('connection.portBusy');
-            toastMsg = t('connection.portBusy');
-        } else if (e.message.includes('access denied') || e.message.includes('Access denied')) {
-            errorMsg = t('connection.accessDenied');
-            toastMsg = t('connection.accessDenied');
-        } else if (e.message.includes('not found')) {
-            errorMsg = t('connection.notFound');
-            toastMsg = t('connection.notFound');
-        }
-
-        showToast(toastMsg, 'error', 5000);
-
-        connectBtn.textContent = errorMsg;
-        connectBtn.classList.add('danger');
-        connectBtn.disabled = false;
-
-        setTimeout(() => {
-            connectBtn.textContent = t('connection.connect');
-            connectBtn.classList.remove('danger');
-        }, 2000);
-    }
-}
-
-// UPDATED: Changes 'Connect' Button Text
 async function disconnectSerial(intentional = true) {
     console.log('[Serial] Disconnecting...');
     
@@ -2484,9 +2296,10 @@ async function disconnectSerial(intentional = true) {
     
     // Release reader
     if (portReader) {
+        const reader = portReader;
         try {
-            await portReader.cancel();
-            portReader.releaseLock();
+            await reader.cancel();
+            reader.releaseLock();
         } catch (e) {}
         portReader = null;
     }
@@ -2510,10 +2323,6 @@ async function disconnectSerial(intentional = true) {
     // Update UI
     handleDisconnectUI('Disconnected', intentional ? 'Manual disconnect' : 'Connection lost');
     
-    // Restart auto-connect if not intentional
-    if (!intentional) {
-        startAutoConnect();
-    }
 }
 
 // Force disconnect - USB çıkarıldığında kullanılır
@@ -2534,15 +2343,6 @@ function forceDisconnect() {
     // Update UI
     handleDisconnectUI('Disconnected', 'USB disconnected');
     
-    // Start auto-connect to find device when plugged back
-    startAutoConnect();
-}
-
-// === AUTO-RECONNECT ===
-async function attemptAutoReconnect() {
-    if (!connectedSerialPort) {
-        startAutoConnect();
-    }
 }
 
 // --- NEW: Listing Installed Apps (Windows Only) ---
@@ -2589,28 +2389,29 @@ async function loadInstalledApps() {
 async function connectToDevice(port) {
     console.log('[Serial] Connecting to device...');
     
+    let opened = false;
     try {
         // Open port if not open
-        if (!port.readable) {
-            await port.open({ baudRate: 115200 });
-        }
+        if (port.readable) return false;
+        await port.open({ baudRate: 115200 });
+        opened = true;
         
         // Wait for boot
         await new Promise(r => setTimeout(r, 500));
         
         // Send PING
         const writer = port.writable.getWriter();
-        await writer.write(new TextEncoder().encode("PING_DECK\n"));
-        writer.releaseLock();
+        try { await writer.write(new TextEncoder().encode("PING_DECK\n")); }
+        finally { writer.releaseLock(); }
         
         // Wait for PONG
         const pongReceived = await waitForPong(port, 1500);
         
         if (pongReceived) {
             connectedSerialPort = port;
-            lastConnectedPortInfo = port.getInfo();
+            lastKnobRawAngle = null;
+            knobActionAccumulator = 0;
             connectionState = ConnectionState.CONNECTED;
-            isAutoConnected = true;
             
             // Start listening
             startSerialListener(port);
@@ -2633,7 +2434,7 @@ async function connectToDevice(port) {
         }
     } catch (e) {
         console.error('[Serial] Connect error:', e.message);
-        try { await port.close(); } catch (x) {}
+        if (opened) await safeClosePort(port);
         return false;
     }
 }
@@ -2751,6 +2552,7 @@ function stopActiveWindowMonitoring() {
 
 // --- UI Update When Disconnected ---
 function handleDisconnectUI(status, detail) {
+    updateConnectionUI(false);
     // Stop active window monitoring when disconnected
     stopActiveWindowMonitoring();
     
@@ -2767,7 +2569,7 @@ function handleDisconnectUI(status, detail) {
         statusText.style.color = "var(--text)";
     }
     if (detailText) detailText.textContent = detail || "Searching...";
-    if (dot) dot.className = "status-dot searching"; // Yellow/Blinking dot
+    if (dot) dot.className = "status-dot disconnected"; // Yellow/Blinking dot
 
     // Deactivate Upload Button
     if (uploadBtn) {
@@ -2778,30 +2580,20 @@ function handleDisconnectUI(status, detail) {
     }
 }
 
-async function updateSerialPortList(isFromRefreshButton = false) {
-    console.log('[Serial] Updating port list...');
-    
-    if (connectedSerialPort) {
-        updateConnectionUI(true, connectedDeviceName);
-        return;
-    }
-    
-    // Manuel tarama isteği
-    if (isFromRefreshButton) {
-        await scanForDevice();
-    }
-}
-
-// New device finding/adding function (For Magnifier button)
-async function findNewSerialPort() {
-    if (!navigator.serial) return;
+async function chooseDeckPort() {
+    if (selectingPort || isUploading) return;
+    selectingPort = true;
     try {
-        // Open standard browser selection window
-        await navigator.serial.requestPort();
-        // Yeni port eklendi, hemen tara
-        await scanForDevice();
-    } catch (e) {
-        // Runs if user cancels, no problem.
+        if (connectedSerialPort) {
+            await disconnectSerial();
+            return;
+        }
+        const port = await navigator.serial.requestPort();
+        if (!await connectToDevice(port)) showToast(t('connection.notFound'), 'error');
+    } catch (error) {
+        if (error.name !== 'NotFoundError') showToast(error.message, 'error');
+    } finally {
+        selectingPort = false;
     }
 }
 /**
@@ -3826,8 +3618,8 @@ async function processSerialQueue() {
     try {
         const writer = connectedSerialPort.writable.getWriter();
         const encoder = new TextEncoder();
-        await writer.write(encoder.encode(cmd + "\n"));
-        writer.releaseLock();
+        try { await writer.write(encoder.encode(cmd + "\n")); }
+        finally { writer.releaseLock(); }
 
         console.log("[Serial] Sent:", cmd);
         if (cfg?.developerMode) addSerialLog('OUT', cmd);
@@ -7808,7 +7600,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     el('#settingsBtn').addEventListener('click', openSettings);
     el('#undoBtn').addEventListener('click', undoAction);
     el('#redoBtn').addEventListener('click', redoAction);
-    el('#refreshSerialBtn').addEventListener('click', () => updateSerialPortList(true));
+    el('#refreshSerialBtn').addEventListener('click', chooseDeckPort);
 
     el('#uploadViaUsbBtn').onclick = async () => {
         if (!connectedSerialPort) {
@@ -7894,64 +7686,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 4. Start Background Timer Checker (for notifications on other pages)
     startBackgroundTimerChecker();
     
-    // 5. Start Auto-Connect
-    if (navigator.serial) {
-        // USB event listeners
-        navigator.serial.addEventListener('connect', (event) => {
-            console.log('[Serial] USB device connected event');
-            // Bağlı değilsek tarama yap
-            if (!connectedSerialPort) {
-                setTimeout(() => scanForDevice(), 500); // Küçük gecikme
-            }
-        });
-        
-        navigator.serial.addEventListener('disconnect', (event) => {
-            console.log('[Serial] USB device disconnected event');
-            
-            // Bağlı port mu koptu kontrol et
-            if (connectedSerialPort) {
-                // Port'un hala geçerli olup olmadığını kontrol et
-                try {
-                    // Eğer port artık kullanılamıyorsa disconnect yap
-                    if (!connectedSerialPort.readable || !connectedSerialPort.writable) {
-                        console.log('[Serial] Connected port is no longer valid');
-                        forceDisconnect();
-                    } else {
-                        // Port'u test et - readable locked olabilir
-                        forceDisconnect();
-                    }
-                } catch (e) {
-                    console.log('[Serial] Port check failed, forcing disconnect');
-                    forceDisconnect();
-                }
-            }
-        });
-        
-        // Start auto-connect
-        startAutoConnect();
-    }
+    navigator.serial?.addEventListener('disconnect', event => {
+        if (connectedSerialPort && event.target === connectedSerialPort) forceDisconnect();
+    });
 });
-// --- UPDATED: "Handshake" function to learn device name ---
-// ============================================
-// LEGACY SERIAL FUNCTIONS
-// ============================================
-async function identifyPort(port) {
-    // Try to connect to device
-    return await connectToDevice(port);
-}
-
-function startAutoConnectLoop() {
-    startAutoConnect();
-}
-
-function stopAutoConnectLoop() {
-    stopAutoConnect();
-}
-
-// State tracking
-let isSearchingLoopActive = false;
-
-// --- NEW: For new device find button (Magnifying glass) ---
 
 async function uploadConfigViaUsb() {
     // --- CONCURRENT UPLOAD PROTECTION ---
@@ -7974,35 +7712,10 @@ async function uploadConfigViaUsb() {
     // ------------------------------------------------------
 
     let uploadSuccess = false;
-    let portToUse = connectedSerialPort;
-
-    // 1. Port Check
+    const portToUse = connectedSerialPort;
     if (!portToUse) {
-        try {
-            statusEl.textContent = t('serialUpload.selectDevice');
-            statusEl.classList.add('warning');
-            portToUse = await navigator.serial.requestPort({});
-        } catch (e) {
-            if (e.message.includes('No port selected') || e.name === 'NotFoundError') {
-                statusEl.textContent = t('serialUpload.noDeviceSelected');
-            } else {
-                statusEl.textContent = t('serialUpload.error', { message: e.message });
-            }
-            statusEl.classList.add('error');
-            btn.disabled = false;
-            btn.textContent = originalBtnText;
-
-            // If we return here, finally won't run because try block hasn't started yet.
-            // But if port connection is lost, we may want to refresh UI.
-            setTimeout(async () => {
-                connectedSerialPort = null;
-                connectedDeviceName = ''; // Clear device name
-                isAutoConnected = false;
-                statusEl.textContent = '';
-                await updateSerialPortList(true);
-            }, 500);
-            return;
-        }
+        isUploading = false;
+        return;
     }
 
     let uploadReader;
@@ -8295,7 +8008,6 @@ async function uploadConfigViaUsb() {
                     // Reconnected successfully!
                     connectedSerialPort = portToReconnect;
                     connectionState = ConnectionState.CONNECTED;
-                    isAutoConnected = true;
                     
                     startSerialListener(portToReconnect);
                     updateConnectionUI(true, connectedDeviceName);
@@ -8313,7 +8025,6 @@ async function uploadConfigViaUsb() {
                     pendingSerialCommands.length = 0; // Clear pending - device may have changed
                     await safeClosePort(portToReconnect);
                     handleDisconnectUI('Disconnected', 'Searching...');
-                    startAutoConnect();
                 }
             } catch (e) {
                 console.warn('[Upload] Reconnect failed:', e.message);
@@ -8321,7 +8032,6 @@ async function uploadConfigViaUsb() {
                 isEspReady = true; // Reset flag
                 pendingSerialCommands.length = 0; // Clear pending
                 handleDisconnectUI('Disconnected', 'Searching...');
-                startAutoConnect();
             }
         } else {
             // If cancelled (isUploadStarted = false), don't touch anything!
@@ -8652,6 +8362,10 @@ function updateConnectionUI(isConnected, deviceName = "") {
     const dotEl = el('#connectionDot');
     const uploadBtn = el('#uploadViaUsbBtn');
 
+    const portButton = el('#refreshSerialBtn');
+    const portLabel = isConnected ? t('connection.buttons.disconnect') : t('connection.selectPort');
+    portButton.title = portLabel;
+    portButton.setAttribute('aria-label', portLabel);
     if (isConnected) {
         // --- DÜZELTME: İsim kontrolü ---
         // 1. Parametre olarak gelen ismi kullan.

@@ -93,7 +93,8 @@
     "disconnected": "Déconnecté",
     "searching": "Recherche...",
     "buttons": {
-      "refresh_title": "Actualiser"
+      "refresh_title": "Actualiser",
+      "disconnect": "Déconnecter"
     },
     "accessDenied": "Accès Refusé",
     "connect": "Connecter",

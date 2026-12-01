@@ -1,6 +1,6 @@
 {
   "name": "smartdeck",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "description": "Ozan's Smart Deck.",
   "main": "main.js",
   "scripts": {

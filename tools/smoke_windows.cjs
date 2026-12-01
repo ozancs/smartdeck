@@ -54,6 +54,41 @@ async function main() {
     assert.ok(ready,'Editor did not finish creating its grid');
     const expression = `(async () => {
       const {app,system} = window.electronAPI;
+      const serial = navigator.serial;
+      const calls = {list:0, pick:0, open:0, close:0};
+      const other = {
+        async open() {
+          calls.open++;
+          this.readable = new ReadableStream();
+          this.writable = new WritableStream();
+        },
+        async close() {
+          if (this.readable.locked || this.writable.locked) throw Error('Selected port remains locked');
+          calls.close++;
+          this.readable = this.writable = null;
+        }
+      };
+      serial.getPorts = async () => { calls.list++; return [other]; };
+      serial.requestPort = async () => { calls.pick++; return other; };
+      serial.dispatchEvent(new Event('connect'));
+      await new Promise(resolve => setTimeout(resolve, 3250));
+      if (calls.list || calls.open || calls.pick) throw Error('Background serial scan detected');
+      await chooseDeckPort();
+      if (connectedSerialPort || calls.list || calls.pick !== 1 || calls.open !== 1 || calls.close !== 1)
+        throw Error('Unrecognized serial device not released: ' + JSON.stringify(calls));
+      const deck = {
+        async open() {
+          this.readable = new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('PONG_DECK:Test Deck' + String.fromCharCode(10)));}});
+          this.writable = new WritableStream();
+        }, close: other.close
+      };
+      serial.requestPort = async () => deck;
+      await chooseDeckPort();
+      if (connectedSerialPort !== deck) throw Error('Valid deck not connected');
+      serial.dispatchEvent(new Event('disconnect'));
+      if (connectedSerialPort !== deck) throw Error('Unrelated USB removal disconnected the deck');
+      await chooseDeckPort();
+      if (connectedSerialPort || deck.readable) throw Error('Manual disconnect left the port open');
       if (cfg.pageCount !== 3 || document.querySelectorAll('#grid img.icon-img[src^="data:"]').length !== 6)
         throw Error('Studio icon pages failed to load');
       if (![...document.querySelectorAll('.header-actions button')].every(b => b.querySelector('svg') && b.title && !b.textContent.trim()))

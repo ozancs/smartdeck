@@ -932,11 +932,18 @@ if (!gotTheLock) return;
     isQuitting = true;
   });
 
-  session.defaultSession.setDevicePermissionHandler((details) => {
-    if (details.deviceType === 'serial') {
-      return true;
+  session.defaultSession.on('select-serial-port', (event, ports, contents, select) => {
+    event.preventDefault();
+    if (!mainWindow || contents !== mainWindow.webContents || ports.length === 0) {
+      select('');
+      return;
     }
-    return false;
+    const buttons = ['Cancel', ...ports.map(port =>
+      port.displayName ? port.portName + ' — ' + port.displayName : port.portName)];
+    require('electron').dialog.showMessageBox(mainWindow, {
+      title: 'SmartDeck', message: 'Select your SmartDeck serial port',
+      buttons, cancelId: 0, defaultId: 0, noLink: true
+    }).then(({response}) => select(ports[response - 1]?.portId || ''), () => select(''));
   });
 
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {

@@ -93,7 +93,8 @@
     "disconnected": "Bağlantı Kesildi",
     "searching": "Aranıyor...",
     "buttons": {
-      "refresh_title": "Yenile"
+      "refresh_title": "Yenile",
+      "disconnect": "Bağlantıyı kes"
     },
     "accessDenied": "Erişim Engellendi",
     "connect": "Bağlan",

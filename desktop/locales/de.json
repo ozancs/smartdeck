@@ -93,7 +93,8 @@
     "disconnected": "Getrennt",
     "searching": "Suchen...",
     "buttons": {
-      "refresh_title": "Aktualisieren"
+      "refresh_title": "Aktualisieren",
+      "disconnect": "Trennen"
     },
     "accessDenied": "Zugriff verweigert",
     "connect": "Verbinden",
