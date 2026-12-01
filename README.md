@@ -19,7 +19,7 @@ Turn an ESP32 touchscreen and a rotary dial into a shortcut deck for your editin
 - **Build a key around a task.** Choose from 13 action types, including shortcuts, timers, text, app launchers and mouse actions. Chain actions and delays together to run a sequence with one tap.
 - **Make the deck yours.** Drag keys into place, use an Iconify symbol or crop your own image, and set the dial color for each page. Right-click a key to test it before uploading.
 
-![After Effects, Premiere Pro and OBS Studio pages in SmartDeck](docs/studio-pages.png)
+![After Effects, Premiere Pro and OBS Studio pages in SmartDeck](docs/studio-controls.png)
 
 ## Get started
 
