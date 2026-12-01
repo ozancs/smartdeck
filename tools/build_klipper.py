@@ -30,7 +30,9 @@ def main():
         if a.board.startswith("Waveshare"):
             fqbn=fqbn.replace("FlashSize=16M,PartitionScheme=app3M_fat9M_16MB","FlashSize=8M,PartitionScheme=huge_app")
         a.output.mkdir(parents=True,exist_ok=True)
-        subprocess.run(cli+["compile","--build-path",str(ROOT/"klipper/.build"),"--fqbn",fqbn,"--build-property","compiler.c.extra_flags="+flags,"--build-property","compiler.cpp.extra_flags="+flags,"--output-dir",str(a.output),str(sketch)],check=True)
+        # LVGL also includes lv_conf_internal.h from preprocessed assembly.
+        # Supply the same config path there, including on clean CI machines.
+        subprocess.run(cli+["compile","--build-path",str(ROOT/"klipper/.build"),"--fqbn",fqbn,"--build-property","compiler.c.extra_flags="+flags,"--build-property","compiler.cpp.extra_flags="+flags,"--build-property","compiler.S.extra_flags="+flags,"--output-dir",str(a.output),str(sketch)],check=True)
         # Arduino core 3 emits a merged factory image. Refuse an incomplete export.
         merged=a.output/"KLIPPER_ESP32_SCREEN.ino.merged.bin"
         if not merged.is_file(): raise SystemExit("Missing merged firmware image")
