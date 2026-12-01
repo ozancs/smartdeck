@@ -1,9 +1,9 @@
 [
   {
     "id": "JC8048W550",
-    "name": "JC8048W550 \u2014 16 MB flash",
+    "name": "Guition JC8048W550 \u00b7 5 inch \u00b7 16 MB",
     "build": true,
-    "status": "Tested and working: display, touch, brightness and Moonraker connection on JC8048W550 (dev8). Printer name and clock verified. Printing and motion commands have not been exercised in this validation."
+    "status": "Tested: display, touch, brightness and Moonraker. New USB setup verified on dev9; final display check pending. Printer motion and printing are untested."
   },
   {
     "id": "ESP32-8048S070C",

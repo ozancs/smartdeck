@@ -1,6 +1,44 @@
 {
-  "version": "3.0-moonraker-dev8",
-  "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
-  "workflow_run": 46650064510,
-  "artifact_id": 15490600075
+  "boards": {
+    "ESP32-8048S043C": {
+      "version": "3.0-moonraker-dev8",
+      "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
+      "source": "GitHub Actions 46650064510, artifact 15490600075"
+    },
+    "ESP32-8048S050C": {
+      "version": "3.0-moonraker-dev8",
+      "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
+      "source": "GitHub Actions 46650064510, artifact 15490600075"
+    },
+    "ESP32-8048S070C": {
+      "version": "3.0-moonraker-dev8",
+      "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
+      "source": "GitHub Actions 46650064510, artifact 15490600075"
+    },
+    "JC8048W550": {
+      "version": "3.0-moonraker-dev9",
+      "firmware_commit": "f82eb396d3ccef15e99ff766d88ede850dd898f4",
+      "source": "Local Arduino 3.3.2 build; same complete image flashed and hash-verified on hardware"
+    },
+    "MaTouch7-1024x600": {
+      "version": "3.0-moonraker-dev8",
+      "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
+      "source": "GitHub Actions 46650064510, artifact 15490600075"
+    },
+    "MaTouch7-800x480": {
+      "version": "3.0-moonraker-dev8",
+      "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
+      "source": "GitHub Actions 46650064510, artifact 15490600075"
+    },
+    "Waveshare ESP32-S3-Touch-LCD-4.3": {
+      "version": "3.0-moonraker-dev8",
+      "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
+      "source": "GitHub Actions 46650064510, artifact 15490600075"
+    },
+    "Waveshare ESP32-S3-Touch-LCD-7": {
+      "version": "3.0-moonraker-dev8",
+      "firmware_commit": "fc324378560510db7a58a7248b696af4d0c17388",
+      "source": "GitHub Actions 46650064510, artifact 15490600075"
+    }
+  }
 }

@@ -11,7 +11,7 @@ async function selectBoard(){
  $('firmware-status').textContent='Checking firmware availability…';
  if(!b.build){$('firmware-status').textContent='This board is listed for porting; no Klipper firmware is available yet.';return;}
  const path=`./firmware/${encodeURIComponent(b.id)}/manifest.json`;
- try{const r=await fetch(path);if(!r.ok)throw Error();await r.json();if(token!==selection)return;$('install').setAttribute('manifest',path);$('install').hidden=false;$('firmware-status').textContent='Development firmware available. A clean install erases saved settings; back up existing firmware first.';}
+ try{const r=await fetch(path);if(!r.ok)throw Error();await r.json();if(token!==selection)return;$('install').setAttribute('manifest',path);$('install').hidden=false;$('firmware-status').textContent='Preview firmware. A clean install erases saved settings.';}
  catch{if(token===selection)$('firmware-status').textContent='No compiled firmware is published for this board yet. Installation is disabled.';}
 }
 $('board').addEventListener('change',selectBoard);selectBoard();

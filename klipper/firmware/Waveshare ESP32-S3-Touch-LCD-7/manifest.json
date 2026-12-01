@@ -1,5 +1,5 @@
 {
-  "name": "SmartDeck Klipper \u2014 Waveshare ESP32-S3-Touch-LCD-7",
+  "name": "Klipper SmartDeck \u2014 Waveshare ESP32-S3-Touch-LCD-7",
   "version": "3.0-moonraker-dev8",
   "new_install_prompt_erase": true,
   "builds": [

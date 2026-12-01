@@ -1,6 +1,6 @@
 {
-  "name": "SmartDeck Klipper \u2014 JC8048W550",
-  "version": "3.0-moonraker-dev8",
+  "name": "Klipper SmartDeck \u2014 JC8048W550",
+  "version": "3.0-moonraker-dev9",
   "new_install_prompt_erase": true,
   "builds": [
     {

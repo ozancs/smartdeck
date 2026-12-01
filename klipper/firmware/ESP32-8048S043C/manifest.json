@@ -1,5 +1,5 @@
 {
-  "name": "SmartDeck Klipper \u2014 ESP32-8048S043C",
+  "name": "Klipper SmartDeck \u2014 ESP32-8048S043C",
   "version": "3.0-moonraker-dev8",
   "new_install_prompt_erase": true,
   "builds": [
