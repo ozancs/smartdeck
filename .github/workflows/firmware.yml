@@ -1,30 +1,75 @@
-name: Compile SmartDeck firmware
+name: Build SmartDeck
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'JC8048W550/Arduino/smart_deck/**'
+      - 'JC8048W550/Arduino/**'
+      - 'desktop/**'
       - 'tools/build_firmware.py'
       - '.github/workflows/firmware.yml'
 permissions:
   contents: read
 jobs:
-  compile:
+  firmware:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        board: [JC8048W550, ESP32-8048S070C, ESP32-3248S035C, ESP32-2432S028R-ILI9341]
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
       - name: Install ESP32 core
         run: |
           arduino-cli config init
+          arduino-cli config set directories.data "$HOME/.arduino15"
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
-          arduino-cli core install esp32:esp32@2.0.17
+          for attempt in 1 2 3; do arduino-cli core install esp32:esp32@2.0.17 && break; sleep 5; done
+          arduino-cli core list | grep 'esp32:esp32.*2.0.17'
           python3 -m pip install --user --break-system-packages pyserial
-      - name: Compile
-        run: python3 tools/build_firmware.py "${{ matrix.board }}" --output "$RUNNER_TEMP/firmware"
+      - name: Compile and assemble firmware catalog
+        run: |
+          for board in JC8048W550 ESP32-8048S070C ESP32-3248S035C ESP32-2432S028R-ILI9341; do
+            python3 tools/build_firmware.py "$board"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartDeck-firmware
+          path: desktop/assets/firmware
+  windows:
+    needs: firmware
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: SmartDeck-firmware
+          path: desktop/assets/firmware
+      - name: Restore desktop helper programs from v2.5.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP helpers
+          gh release download v2.5.1 --pattern '*.exe' --dir $stage
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $installer = Get-ChildItem $stage -Filter '*.exe' | Select-Object -First 1
+          7z x $installer.FullName "-o$stage/unpacked" -y | Out-Null
+          $archive = Get-ChildItem "$stage/unpacked" -Recurse -Filter 'app-64.7z' | Select-Object -First 1
+          7z x $archive.FullName "-o$stage/app" -y | Out-Null
+          $assets = "$stage/app/resources/assets"
+          New-Item -Type Directory -Force desktop/assets/tools | Out-Null
+          Copy-Item "$assets/tools/esptool.exe","$assets/tools/LICENSE","$assets/tools/README.md" desktop/assets/tools
+          Copy-Item "$assets/nircmd.exe","$assets/nircmdc.exe","$assets/NirCmd.chm" desktop/assets
+      - name: Build Windows installer
+        working-directory: desktop
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build -- --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartDeck-Windows-x64
+          path: desktop/dist/*Setup*.exe
+          if-no-files-found: error
 

@@ -34,8 +34,8 @@ def main():
         if flag:
             cmd += ["--build-property", "compiler.cpp.extra_flags=-D" + flag]
         subprocess.run(cmd + [str(ARDUINO / "smart_deck")], check=True)
-        config = subprocess.check_output([args.arduino_cli, "config", "dump", "--format", "json"], text=True)
-        data = Path(json.loads(config)["directories"]["data"])
+        data_dir = subprocess.check_output([args.arduino_cli, "config", "get", "directories.data"], text=True).strip()
+        data = Path(data_dir)
         core = data / "packages/esp32/hardware/esp32/2.0.17"
         files = {"firmware.bin": out / "smart_deck.ino.bin", "partitions.bin": out / "smart_deck.ino.partitions.bin",
                  "bootloader.bin": out / "smart_deck.ino.bootloader.bin", "boot_app0.bin": core / "tools/partitions/boot_app0.bin"}

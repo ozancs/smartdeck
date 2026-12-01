@@ -54,7 +54,8 @@
       "!src",
       "!assets/**",
       "!plugins/**",
-      "!presets/**"
+      "!presets/**",
+      "assets/knob.wav"
     ],
     "extraResources": [
       {
