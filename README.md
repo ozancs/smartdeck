@@ -39,7 +39,7 @@ Copy [the After Effects preset](desktop/presets/after_effects.json), give it a u
 
 ## Supported Devices
 
-See the [display reference and CYD pin map](docs/displays.md) for board revisions and manufacturer documents.
+The [Windows build](https://github.com/ozancs/smartdeck/actions/workflows/firmware.yml) packages the original JC8048W550 firmware and experimental display targets. The [display reference](docs/displays.md) lists supported revisions, manufacturer documents and the CYD pin map.
 
 | Device | Description |
 |--------|-------------|

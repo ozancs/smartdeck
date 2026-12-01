@@ -28,6 +28,33 @@
   #define SCREEN_WIDTH 480
   #define SCREEN_HEIGHT 320
   #define SCREEN_ROTATION 1
+#elif defined(SMARTDECK_MATOUCH_HD) || defined(SMARTDECK_MATOUCH_UHD)
+  #define SMARTDECK_MATOUCH
+  #define SCREEN_INCH 7
+  #ifdef SMARTDECK_MATOUCH_UHD
+    #define SCREEN_WIDTH 1024
+    #define SCREEN_HEIGHT 600
+  #else
+    #define SCREEN_WIDTH 800
+    #define SCREEN_HEIGHT 480
+  #endif
+  #define SCREEN_ROTATION 0
+#elif defined(SMARTDECK_WAVE43) || defined(SMARTDECK_WAVE7)
+  #define SMARTDECK_WAVE
+  #ifdef SMARTDECK_WAVE7
+    #define SCREEN_INCH 7
+  #else
+    #define SCREEN_INCH 5
+  #endif
+  #define SCREEN_WIDTH 800
+  #define SCREEN_HEIGHT 480
+  #define SCREEN_ROTATION 0
+#elif defined(SMARTDECK_43C) || defined(SMARTDECK_50C)
+  #define SMARTDECK_GUITION_RGB
+  #define SCREEN_INCH 5
+  #define SCREEN_WIDTH 800
+  #define SCREEN_HEIGHT 480
+  #define SCREEN_ROTATION 0
 #elif defined(SMARTDECK_70C)
   #define ESP32_8048S070
   #define SCREEN_INCH 7
@@ -83,7 +110,26 @@
 //=============================================================================
 // TOUCH PANEL PINS (GT911)
 //=============================================================================
-#if defined(ESP32_CYD_ILI9341)
+#if defined(SMARTDECK_MATOUCH)
+  #define TOUCH_SDA 17
+  #define TOUCH_SCL 18
+  #define TOUCH_INT -1
+  #define TOUCH_RST 38
+  #define TOUCH_WIDTH SCREEN_WIDTH
+  #define TOUCH_HEIGHT SCREEN_HEIGHT
+  #define TOUCH_ROTATION ROTATION_NORMAL
+  #define LED_PIN -1
+#elif defined(SMARTDECK_WAVE)
+  #define TOUCH_SDA 8
+  #define TOUCH_SCL 9
+  #define TOUCH_INT -1
+  #define TOUCH_RST -1
+  #define TOUCH_WIDTH SCREEN_WIDTH
+  #define TOUCH_HEIGHT SCREEN_HEIGHT
+  #define TOUCH_ROTATION ROTATION_INVERTED
+  #define SD_CS -1
+  #define LED_PIN -1
+#elif defined(ESP32_CYD_ILI9341)
   #define SD_CS 5
   #define LED_PIN -1
 #elif defined(ESP32_3248S035)
@@ -105,7 +151,11 @@
   #define TOUCH_HEIGHT SCREEN_HEIGHT
   #define TOUCH_ROTATION ROTATION_INVERTED
   #define SD_CS 10
-  #define LED_PIN 18
+  #if defined(SMARTDECK_GUITION_RGB) || defined(ESP32_8048S070)
+    #define LED_PIN -1
+  #else
+    #define LED_PIN 18
+  #endif
 #endif
 #define LED_COUNT         16
 #define LED_OFFSET        0   // LED ring rotation offset in degrees (0-359)

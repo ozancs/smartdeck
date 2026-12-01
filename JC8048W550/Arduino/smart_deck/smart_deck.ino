@@ -34,7 +34,7 @@ uint8_t receiver_mac[] = RECEIVER_MAC;
 
 /* SD Card Libraries */
 #include "FS.h"
-#include "SD.h"
+#include "board_io.h"
 #include <SPI.h>
 
 #include <Adafruit_NeoPixel.h>
@@ -286,6 +286,8 @@ void set_brightness(int percent) {
 
 #ifdef GFX_BL
   ledcWrite(BL_PWM_CHANNEL, duty);
+#elif defined(SMARTDECK_WAVE)
+    waveBacklight(duty != 0);
 #endif
 }
 
@@ -340,6 +342,8 @@ void check_sleep_mode() {
 // Turn off screen completely
 #ifdef GFX_BL
       ledcWrite(BL_PWM_CHANNEL, 0);
+#elif defined(SMARTDECK_WAVE)
+    waveBacklight(false);
 #endif
       gfx->fillScreen(BLACK);
 
@@ -435,6 +439,8 @@ void check_sleep_mode() {
 #ifdef GFX_BL
     // Use ~30% brightness for sleep mode
     ledcWrite(BL_PWM_CHANNEL, 80);
+#elif defined(SMARTDECK_WAVE)
+    waveBacklight(true);
 #endif
 
     // Clear screen and draw clock
@@ -893,7 +899,7 @@ void cleanUnusedIcons() {
   }
 
 
-  File root = SD.open("/");
+  File root = deckStorage.open("/");
   if (!root) {
     return;
   }
@@ -910,7 +916,7 @@ void cleanUnusedIcons() {
 
       // If file is NOT in the list, delete it
       if (requiredIcons.find(fileName) == requiredIcons.end()) {
-        if (SD.remove(filePath.c_str())) {
+        if (deckStorage.remove(filePath.c_str())) {
           deletedCount++;
         } else {
         }
@@ -924,7 +930,7 @@ void cleanUnusedIcons() {
 
 // --- NEW: Save current config (doc) to SD card ---
 bool saveConfigToSD() {
-  File file = SD.open("/esp_config.json", FILE_WRITE);
+  File file = deckStorage.open("/esp_config.json", FILE_WRITE);
   if (!file) {
     Serial.println("ERR: Failed to open esp_config.json for writing");
     return false;
@@ -985,11 +991,11 @@ void handleUsbUpload() {
           continue;
         }
 
-        if (SD.exists(filename)) {
-          SD.remove(filename);
+        if (deckStorage.exists(filename)) {
+          deckStorage.remove(filename);
         }
 
-        usbUploadFile = SD.open(filename, FILE_WRITE);
+        usbUploadFile = deckStorage.open(filename, FILE_WRITE);
         if (!usbUploadFile) {
           Serial.println("ERR_FILE_CREATE");
         } else {
@@ -1041,7 +1047,7 @@ void handleUsbUpload() {
   Serial.println("DONE_REBOOT");
   delay(100);
 
-  File file = SD.open("/esp_config.json", FILE_READ);
+  File file = deckStorage.open("/esp_config.json", FILE_READ);
   bool config_ok = false;
   if (file) {
     DeserializationError error = deserializeJson(doc, file);
@@ -1377,9 +1383,9 @@ void draw_single_button(int btn_index) {
     }
 
     if (fileToDraw.length() > 1) {
-      if (SD.exists(fileToDraw)) {
+      if (deckStorage.exists(fileToDraw)) {
         uint16_t jpg_w = 0, jpg_h = 0;
-        TJpgDec.getSdJpgSize(&jpg_w, &jpg_h, fileToDraw.c_str());
+        TJpgDec.getFsJpgSize(&jpg_w, &jpg_h, fileToDraw.c_str(), deckStorage);
 
         if (jpg_w > 0 && jpg_h > 0) {
           jpegInfo.x = x_pos;
@@ -1389,7 +1395,7 @@ void draw_single_button(int btn_index) {
           jpegInfo.x_offset = (CELL_W - jpg_w) / 2;
           jpegInfo.y_offset = (CELL_H - jpg_h) / 2;
           jpegInfo.radius = radius;
-          TJpgDec.drawSdJpg(0, 0, fileToDraw.c_str());
+          TJpgDec.drawFsJpg(0, 0, fileToDraw.c_str(), deckStorage);
         } else {
           Serial.printf("ERR: JPG size 0 for %s\n", fileToDraw.c_str());
         }
@@ -1773,6 +1779,9 @@ void setup() {
 
   delay(200);  // Brief delay for hardware stabilization
   // Initialize Screen
+  #ifdef SMARTDECK_WAVE
+  initWavePanel();
+  #endif
   if (!gfx || !gfx->begin()) {
     Serial.println("GFX Panel init failed!");
     while (1)
@@ -1844,7 +1853,7 @@ void setup() {
 
   // Initialize SD Card
   Serial.println("Initializing SD card...");
-  if (!SD.begin(SD_CS)) {
+  if (!mountDeckStorage()) {
     Serial.println("SD Card initialization failed!");
     gfx->setCursor(10, 10);
     gfx->setTextColor(0xFFFF);
@@ -1854,7 +1863,7 @@ void setup() {
   } else {
     Serial.println("SD Card Initialized.");
     // Load JSON
-    File file = SD.open("/esp_config.json", FILE_READ);
+    File file = deckStorage.open("/esp_config.json", FILE_READ);
     bool config_ok = false;
     if (!file) {
       Serial.println("Failed to open config file!");
@@ -2477,7 +2486,7 @@ void loop() {
       Serial.printf("Uptime: %02lu:%02lu:%02lu\n", sec / 3600, (sec % 3600) / 60, sec % 60);
       yield();
 
-      Serial.printf("SD: %s\n", SD.cardType() != CARD_NONE ? "OK" : "NONE");
+      Serial.printf("SD: %s\n", deckStorage.cardType() != CARD_NONE ? "OK" : "NONE");
       yield();
 
       Serial.printf("Page: %d, Bright: %d%%\n", current_page + 1, current_brightness);
@@ -2758,7 +2767,7 @@ void loop() {
     // --- NEW: DUMP_CONFIG - Send esp_config.json content via Serial ---
     // Format: DUMP_CONFIG
     if (command == "DUMP_CONFIG") {
-      File file = SD.open("/esp_config.json", FILE_READ);
+      File file = deckStorage.open("/esp_config.json", FILE_READ);
       if (file) {
         Serial.println("CONFIG_START");
         while (file.available()) {

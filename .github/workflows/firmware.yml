@@ -26,9 +26,12 @@ jobs:
           python3 -m pip install --user --break-system-packages pyserial
       - name: Compile and assemble firmware catalog
         run: |
-          for board in JC8048W550 ESP32-8048S070C ESP32-3248S035C ESP32-2432S028R-ILI9341; do
-            python3 tools/build_firmware.py "$board"
-          done
+          python3 - <<'PY'
+          import subprocess
+          from tools.build_firmware import TARGETS
+          for board in TARGETS:
+              subprocess.run(["python3", "tools/build_firmware.py", board], check=True)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: SmartDeck-firmware

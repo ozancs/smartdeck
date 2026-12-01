@@ -13,7 +13,9 @@
 //=============================================================================
 // 3.5" Display - ESP32_3248S035 (480x320, ST7796 SPI)
 //=============================================================================
-#if defined(ESP32_CYD_ILI9341)
+#if defined(SMARTDECK_MATOUCH) || defined(SMARTDECK_WAVE) || defined(SMARTDECK_GUITION_RGB)
+#include "rgb_profiles.h"
+#elif defined(ESP32_CYD_ILI9341)
 #define GFX_DEV_DEVICE ESP32_CYD_ILI9341
 #define GFX_BL 21
 Arduino_DataBus *bus = new Arduino_ESP32SPI(2, 15, 14, 13, 12, HSPI);

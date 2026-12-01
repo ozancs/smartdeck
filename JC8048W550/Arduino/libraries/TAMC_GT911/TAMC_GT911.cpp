@@ -13,20 +13,23 @@ void TAMC_GT911::begin(uint8_t _addr) {
   reset();
 }
 void TAMC_GT911::reset() {
-  pinMode(pinInt, OUTPUT);
-  pinMode(pinRst, OUTPUT);
-  digitalWrite(pinInt, 0);
-  digitalWrite(pinRst, 0);
-  delay(10);
-  digitalWrite(pinInt, addr==GT911_ADDR2);
-  delay(1);
-  digitalWrite(pinRst, 1);
-  delay(5);
-  digitalWrite(pinInt, 0);
-  delay(50);
-  pinMode(pinInt, INPUT);
-  // attachInterrupt(pinInt, TAMC_GT911::onInterrupt, RISING);
-  delay(50);
+  if (pinRst != 255) {
+    if (pinInt != 255) {
+      pinMode(pinInt, OUTPUT);
+      digitalWrite(pinInt, LOW);
+    }
+    pinMode(pinRst, OUTPUT);
+    digitalWrite(pinRst, LOW);
+    delay(10);
+    if (pinInt != 255) digitalWrite(pinInt, addr == GT911_ADDR2);
+    delay(1);
+    digitalWrite(pinRst, HIGH);
+    delay(5);
+    if (pinInt != 255) digitalWrite(pinInt, LOW);
+    delay(50);
+    if (pinInt != 255) pinMode(pinInt, INPUT);
+    delay(50);
+  }
   readBlockData(configBuf, GT911_CONFIG_START, GT911_CONFIG_SIZE);
   setResolution(width, height);
 }
@@ -77,6 +80,7 @@ void TAMC_GT911::read(void) {
   // Serial.print("proximityValid: ");Serial.println(proximityValid);
   // Serial.print("haveKey: ");Serial.println(haveKey);
   // Serial.print("touches: ");Serial.println(touches);
+  if (touches > sizeof(points) / sizeof(points[0])) touches = 0;
   isTouched = touches > 0;
   if (bufferStatus == 1 && isTouched) {
     for (uint8_t i=0; i<touches; i++) {

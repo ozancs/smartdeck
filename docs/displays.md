@@ -1,6 +1,6 @@
 # Display reference
 
-Match the model, PCB revision and touch controller before selecting firmware. The Windows app currently includes the 5-inch JC8048W550 image. The other entries in the firmware menu identify boards for porting.
+Match the model, PCB revision and touch controller before selecting firmware. The Windows CI build compiles each target from source and embeds the four flash segments for each board. JC8048W550 is the original device. The other targets are experimental and need testing on the matching PCB revision.
 
 | Board | Display and touch | Manufacturer documents |
 | --- | --- | --- |
@@ -41,3 +41,5 @@ python tools/build_firmware.py ESP32-2432S028R-ILI9341
 ```
 
 The CYD target is for the original ILI9341 resistive variant. ST7789 revisions need their own panel initialization. The new targets require hardware checks for display orientation, touch mapping, SD access and USB reconnection.
+
+The build also accepts ESP32-8048S043C, ESP32-8048S050C, MaTouch7-800x480, MaTouch7-1024x600, Waveshare ESP32-S3-Touch-LCD-4.3 and Waveshare ESP32-S3-Touch-LCD-7. Quote names containing a space. Waveshare targets are the original 800 × 480 CH422G models. Their backlight supports on/off. MaTouch uses one-bit SDMMC on CLK 12, CMD 11 and D0 13. The Guition S043C/S050C targets use the manufacturer's DE 40, VSYNC 41 RGB pinout. Select only the matching wiring revision.

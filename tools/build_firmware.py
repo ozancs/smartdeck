@@ -13,6 +13,12 @@ FW = ROOT / "desktop" / "assets" / "firmware"
 S3 = "esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=huge_app,PSRAM=opi"
 CLASSIC = "esp32:esp32:esp32:PartitionScheme=huge_app"
 TARGETS = {
+    "ESP32-8048S043C": (S3, "SMARTDECK_43C"),
+    "ESP32-8048S050C": (S3, "SMARTDECK_50C"),
+    "Waveshare ESP32-S3-Touch-LCD-4.3": (S3.replace("16M", "8M"), "SMARTDECK_WAVE43"),
+    "Waveshare ESP32-S3-Touch-LCD-7": (S3.replace("16M", "8M"), "SMARTDECK_WAVE7"),
+    "MaTouch7-800x480": (S3, "SMARTDECK_MATOUCH_HD"),
+    "MaTouch7-1024x600": (S3, "SMARTDECK_MATOUCH_UHD"),
     "JC8048W550": (S3, None),
     "ESP32-8048S070C": (S3.replace("16M", "8M"), "SMARTDECK_70C"),
     "ESP32-3248S035C": (CLASSIC, "SMARTDECK_35C"),
