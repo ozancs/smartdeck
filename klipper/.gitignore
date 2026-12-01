@@ -1,0 +1,4 @@
+KLIPPER_ESP32_SCREEN/config/force_lv_config.h
+installer/firmware/
+
+.build/

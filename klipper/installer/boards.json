@@ -1,0 +1,62 @@
+[
+  {
+    "id": "JC8048W550",
+    "name": "JC8048W550 \u2014 16 MB flash",
+    "build": true,
+    "status": "Moonraker development firmware boots and touch calibration responds. Image drift and brightness are under active investigation; not yet tested and working."
+  },
+  {
+    "id": "ESP32-8048S070C",
+    "name": "ESP32-8048S070C \u2014 16 MB flash",
+    "build": true,
+    "status": "Previously working with hub firmware; colour accuracy and this Moonraker release need verification."
+  },
+  {
+    "id": "ESP32-8048S043C",
+    "name": "ESP32-8048S043C \u2014 16 MB flash",
+    "build": true,
+    "status": "Experimental RGB profile ported from SmartDeck. Not tested on physical hardware."
+  },
+  {
+    "id": "ESP32-8048S050C",
+    "name": "ESP32-8048S050C \u2014 16 MB flash",
+    "build": true,
+    "status": "Experimental RGB profile ported from SmartDeck. Not tested on physical hardware."
+  },
+  {
+    "id": "Waveshare ESP32-S3-Touch-LCD-4.3",
+    "name": "Waveshare ESP32-S3-Touch-LCD-4.3 \u2014 8 MB flash",
+    "build": true,
+    "status": "Original CH422G revision only. Experimental RGB profile; on/off backlight. Not tested on physical hardware."
+  },
+  {
+    "id": "Waveshare ESP32-S3-Touch-LCD-7",
+    "name": "Waveshare ESP32-S3-Touch-LCD-7 \u2014 8 MB flash",
+    "build": true,
+    "status": "Original CH422G revision only. Experimental RGB profile; on/off backlight. Not tested on physical hardware."
+  },
+  {
+    "id": "MaTouch7-800x480",
+    "name": "MaTouch7-800x480 \u2014 16 MB flash",
+    "build": true,
+    "status": "Experimental RGB profile ported from SmartDeck. Not tested on physical hardware."
+  },
+  {
+    "id": "MaTouch7-1024x600",
+    "name": "MaTouch7-1024x600 \u2014 16 MB flash",
+    "build": true,
+    "status": "Experimental native 1024\u00d7600 RGB output with scaled UI. Not tested on physical hardware."
+  },
+  {
+    "id": "ESP32-3248S035C",
+    "name": "ESP32-3248S035C",
+    "build": false,
+    "status": "SmartDeck hardware profile exists; Klipper port not validated."
+  },
+  {
+    "id": "ESP32-2432S028R-ILI9341",
+    "name": "ESP32-2432S028R-ILI9341",
+    "build": false,
+    "status": "SmartDeck hardware profile exists; Klipper port not validated."
+  }
+]

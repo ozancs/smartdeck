@@ -1,0 +1,56 @@
+name: Build Klipper installer
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish installer to GitHub Pages
+        type: boolean
+        default: false
+  pull_request:
+    paths: ['klipper/**', 'tools/build_klipper.py', '.github/workflows/klipper-pages.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test configuration import
+        run: node --test klipper/tests/*.test.mjs
+      - name: Install isolated firmware toolchain
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.2
+          arduino-cli lib install 'lvgl@9.5.0' 'TAMC_GT911@1.0.2' 'ArduinoJson@7.4.2'
+      - name: Build firmware and manifests
+        run: |
+          python3 - <<'PYBUILD'
+          import subprocess
+          from tools.build_klipper import TARGETS
+          for board in TARGETS:
+              subprocess.run(["python3", "tools/build_klipper.py", board, "--output", "klipper/installer/firmware/" + board], check=True)
+          PYBUILD
+          find klipper/installer/firmware -type f ! -name '*.merged.bin' ! -name manifest.json -delete
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: klipper/installer
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
