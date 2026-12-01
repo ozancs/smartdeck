@@ -149,6 +149,8 @@ void loop(){
   while(Serial.available()){char c=Serial.read();if(c=='\n'){
     if(line.startsWith("{"))serial_configure(line);
     else if(line=="identify")Serial.printf("{\"board\":\"%s\",\"version\":\"%s\"}\n",DECK_BOARD_ID,UI_DECK_VER);
+    else if(line=="wifi-scan")deck_wifi_scan();
+    else if(line=="wifi-status")Serial.printf("[wifi] configured network=%s status=%d reason=%d\n",cfg_ssid.c_str(),(int)WiFi.status(),moon_wifi_reason.load());
     else if(line=="clock-status"){char text[8];moon_clock_text(text,sizeof(text));Serial.printf("[clock] %s UTC offset=%d synced=%d\n",text,moon_clock_offset_minutes,(int)(moon_clock_epoch!=0));}
     else if(line.startsWith("clock-zone ")){char *end=nullptr;long offset=strtol(line.c_str()+11,&end,10);if(end!=line.c_str()+11 && *end==0 && offset>=-720 && offset<=840){moon_clock_offset_minutes=offset;prefs.putInt("utc_offset",offset);Serial.printf("[clock] UTC offset saved: %ld\n",offset);}else Serial.println("[clock] invalid UTC offset");}
     else if(line=="status")Serial.printf("[connection] wifi=%d moonraker=%d calibration=%d host=%s brightness=%d heap=%u\n",(int)WiFi.status(),(int)moon_online.load(),(int)touch_calibrating,cfg_host.c_str(),cfg_brightness,ESP.getFreeHeap());

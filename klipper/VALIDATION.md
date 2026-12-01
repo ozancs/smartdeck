@@ -73,3 +73,9 @@ The dev8 full web install reproduced image drift during touch calibration. Repla
 Empty Wi-Fi or Moonraker settings now show a setup-required header, with a touch shortcut to connection settings. Initial calibration completion and subsequent boots with missing settings open connection setup automatically. The network worker no longer announces a Wi-Fi connection attempt without an SSID. Setup instructions distinguish a missing network from a missing printer address.
 
 The installer is renamed Klipper SmartDeck, with screen/install and printer settings side by side on desktop. Advanced options and config import are collapsed; narrow screens use a single column. Guition is included explicitly in the JC8048W550 option.
+
+## Dev10 Wi-Fi scan and provisioning
+
+A scan requested while STA was attempting to connect failed without returning a terminal UI event, leaving the scan button stuck. The worker now owns retries, cancels an outstanding association before scanning, handles immediate failure and timeout, and resumes connection after scan completion. USB-provisioned settings also refresh already-open form fields, so Connect cannot overwrite them with stale values. Diagnostic serial commands report scan completion and the Wi-Fi disconnect reason, without logging passwords.
+
+JC8048W550 dev10 compiled and was app-flashed with hash verification, preserving settings. A device scan completed with five networks; the saved SSID was absent (disconnect reason 201). The user selected the actual network and confirmed Moonraker connected. Serial then reported Wi-Fi connected, Moonraker online and dma_late=0.

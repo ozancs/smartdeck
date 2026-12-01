@@ -5961,10 +5961,17 @@ void ui_wifi_prefs(int conn_mode, const char *ssid, const char *pass,
     if (pass) strlcpy(M.w_pass, pass, sizeof(M.w_pass));
     if (ip) strlcpy(M.w_ip, ip, sizeof(M.w_ip));
     if (port > 0 && port <= 65535) M.w_port = port;
+    /* USB provisioning can arrive while this page is already open. Keep the
+     * editable fields in sync, or Connect would save their stale values. */
+    if (wf_ssid_ta) lv_textarea_set_text(wf_ssid_ta, M.w_ssid);
+    if (wf_pass_ta) lv_textarea_set_text(wf_pass_ta, M.w_pass);
+    if (wf_ip_ta) lv_textarea_set_text(wf_ip_ta, M.w_ip);
+    if (wf_port_ta) { char value[8]; snprintf(value, sizeof(value), "%d", M.w_port); lv_textarea_set_text(wf_port_ta, value); }
     if (tb_state) ui_set_state(M.pstate, M.printing, M.paused, M.link);
 }
 void ui_wifi_api_pref(const char *api) {
     if (api) strlcpy(M.w_api, api, sizeof(M.w_api));
+    if (wf_api_ta) lv_textarea_set_text(wf_api_ta, M.w_api);
 }
 void ui_wifi_nets_begin(int n) {
     (void)n;
