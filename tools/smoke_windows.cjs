@@ -1,0 +1,63 @@
+// Check the packaged renderer and IPC without connecting a device.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {spawn} = require('node:child_process');
+const {setTimeout: delay} = require('node:timers/promises');
+
+async function main() {
+  const exe = path.resolve(process.argv[2]);
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'smartdeck-smoke-'));
+  const child = spawn(exe, ['--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
+    '--user-data-dir=' + profile], {windowsHide: true, stdio: 'ignore'});
+  let socket;
+  try {
+    let renderer;
+    for (let attempt = 0; attempt < 100 && !renderer; attempt++) {
+      if (child.exitCode !== null) throw Error('SmartDeck exited with code ' + child.exitCode);
+      await delay(250);
+      try {
+        const port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split(/\r?\n/)[0];
+        const tabs = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+        renderer = tabs.find(tab => tab.url.endsWith('/index.html'));
+      } catch { /* Chromium writes the port file during startup. */ }
+    }
+    assert.ok(renderer, 'The packaged editor did not open');
+    socket = new WebSocket(renderer.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {socket.onopen = resolve; socket.onerror = reject;});
+    const response = new Promise(resolve => {socket.onmessage = event => {
+      const message = JSON.parse(event.data);
+      if (message.id === 1) resolve(message.result);
+    };});
+    const expression = `(async () => {
+      const {app,system} = window.electronAPI;
+      await app.scanPlugins();
+      await app.scanPlugins();
+      const boards = await app.getFirmwareList();
+      return {version: await app.getVersion(), ports: Array.isArray(await system.listSerialPorts()),
+        models: boards.filter(board => board.folder && board.documentation).map(board => board.id)};
+    })()`;
+    socket.send(JSON.stringify({id: 1, method: 'Runtime.evaluate',
+      params: {expression, awaitPromise: true, returnByValue: true}}));
+    const reply = await Promise.race([response, delay(20000, null, {ref:false})]);
+    assert.ok(reply && !reply.exceptionDetails, JSON.stringify(reply?.exceptionDetails));
+    const result = reply.result.value;
+    const catalogPath = path.join(path.dirname(exe), 'resources', 'assets', 'firmware');
+    const catalog = JSON.parse(fs.readFileSync(path.join(catalogPath, 'boards.json')));
+    assert.equal(result.version, require('../desktop/package.json').version);
+    assert.equal(result.ports, true);
+    assert.deepEqual(result.models, catalog.map(board => board.id));
+    for (const board of catalog) {
+      for (const file of ['bootloader.bin','partitions.bin','boot_app0.bin','firmware.bin']) {
+        assert.ok(fs.statSync(path.join(catalogPath, board.folder, file)).size > 0);
+      }
+    }
+    console.log('Verified packaged editor, repeated plugin scans, COM enumeration and ' + catalog.length + ' firmware profiles.');
+  } finally {
+    socket?.close();
+    child.kill();
+  }
+}
+main().catch(error => {console.error(error); process.exitCode = 1;});
+

@@ -9013,6 +9013,15 @@ function openFirmwareDialog() {
     const closeBtn = el('#firmwareCloseBtn');
     const warningText = el('#fwPortWarning');
 
+    const boardDocs = el('#fwBoardDocs');
+    const updateBoardDocs = () => {
+        const url = modelSelect.selectedOptions[0]?.dataset.documentation;
+        boardDocs.hidden = !url;
+        boardDocs.onclick = url ? () => window.electronAPI.shell.openExternal(url) : null;
+    };
+    modelSelect.onchange = updateBoardDocs;
+    updateBoardDocs();
+
     // --- 1. Load Firmware List (boards.json) ---
     const loadFirmwareList = async () => {
         // Loading text
@@ -9034,6 +9043,7 @@ function openFirmwareDialog() {
                     // Add incoming list in loop
                     boards.forEach(board => {
                         const opt = document.createElement('option');
+                        opt.dataset.documentation = board.documentation || '';
                         opt.disabled = !board.folder;
                         opt.value = board.folder || ''; // Backend will use folder name
                         opt.textContent = board.name; // User will see name
@@ -9046,6 +9056,7 @@ function openFirmwareDialog() {
             }
         }
         modelSelect.disabled = false;
+        updateBoardDocs();
     };
 
     // --- 2. Scan COM Ports ---

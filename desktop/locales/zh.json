@@ -469,6 +469,7 @@
     "installFirmware": "安装固件"
   },
   "firmware": {
+    "boardDocs": "开发板资料",
     "title": "安装固件",
     "selectModel": "1. 选择屏幕型号",
     "selectPort": "2. 选择 COM 端口",

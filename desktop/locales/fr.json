@@ -469,6 +469,7 @@
     "installFirmware": "Installer le Firmware"
   },
   "firmware": {
+    "boardDocs": "Documentation de la carte",
     "title": "Installer le Firmware",
     "selectModel": "1. Choisir le Modèle d'Écran",
     "selectPort": "2. Choisir le Port COM",

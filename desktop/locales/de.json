@@ -469,6 +469,7 @@
     "installFirmware": "Firmware installieren"
   },
   "firmware": {
+    "boardDocs": "Board-Dokumentation",
     "title": "Firmware installieren",
     "selectModel": "1. Bildschirmmodell wählen",
     "selectPort": "2. COM-Port wählen",

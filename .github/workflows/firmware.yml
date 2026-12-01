@@ -70,6 +70,8 @@ jobs:
           npm ci
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm run build -- --win nsis --x64 --publish never
+      - name: Test installed resources and desktop IPC
+        run: node tools/smoke_windows.cjs 'desktop/dist/win-unpacked/Smart Deck.exe'
       - uses: actions/upload-artifact@v4
         with:
           name: SmartDeck-Windows-x64

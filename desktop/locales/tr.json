@@ -469,6 +469,7 @@
     "installFirmware": "Firmware Yükle"
   },
   "firmware": {
+    "boardDocs": "Kart dokümanı",
     "title": "Firmware Yükle",
     "selectModel": "1. Ekran Modelini Seçin",
     "selectPort": "2. COM Portunu Seçin",

@@ -469,6 +469,7 @@
     "installFirmware": "ファームウェアをインストール"
   },
   "firmware": {
+    "boardDocs": "ボード資料",
     "title": "ファームウェアをインストール",
     "selectModel": "1. 画面モデルを選択",
     "selectPort": "2. COMポートを選択",

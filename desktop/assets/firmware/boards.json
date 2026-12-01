@@ -1,56 +1,66 @@
 [
   {
     "id": "JC8048W550",
-    "name": "Guition JC8048W550 · 5″ · 800 × 480 · GT911",
+    "name": "Guition JC8048W550 Â· 5â€³ Â· 800 Ã— 480 Â· GT911",
     "folder": "JC8048W550",
     "chip": "esp32s3",
     "flash_mode": "dio",
     "flash_freq": "80m",
-    "boot_addr": "0x0"
+    "boot_addr": "0x0",
+    "documentation": "https://github.com/Guition-JC/Guition/tree/3dd044478e934a574df4e44d9cf5fde19171d0f8/components/board/guition_boards/jc8048w550"
   },
   {
     "id": "ESP32-2432S028R-ILI9341",
-    "name": "ESP32-2432S028R · ILI9341 (reference only)",
-    "folder": null
+    "name": "ESP32-2432S028R Â· ILI9341 (reference only)",
+    "folder": null,
+    "documentation": "https://github.com/Guition-JC/Guition/tree/3dd044478e934a574df4e44d9cf5fde19171d0f8/components/board/guition_boards/esp32_2432s028"
   },
   {
     "id": "ESP32-3248S035C",
     "name": "ESP32-3248S035C (reference only)",
-    "folder": null
+    "folder": null,
+    "documentation": "https://github.com/Guition-JC/Guition/tree/3dd044478e934a574df4e44d9cf5fde19171d0f8/components/board/guition_boards/esp32_3248s035"
   },
   {
     "id": "ESP32-8048S043C",
     "name": "ESP32-8048S043C (reference only)",
-    "folder": null
+    "folder": null,
+    "documentation": "https://github.com/Guition-JC/Guition/tree/3dd044478e934a574df4e44d9cf5fde19171d0f8/components/board/guition_boards/esp32_8048s043"
   },
   {
     "id": "ESP32-8048S050C",
     "name": "ESP32-8048S050C (reference only)",
-    "folder": null
+    "folder": null,
+    "documentation": "https://github.com/Guition-JC/Guition/tree/3dd044478e934a574df4e44d9cf5fde19171d0f8/components/board/guition_boards/esp32_8048s050"
   },
   {
     "id": "ESP32-8048S070C",
     "name": "ESP32-8048S070C (reference only)",
-    "folder": null
+    "folder": null,
+    "documentation": "https://github.com/Guition-JC/Guition/tree/3dd044478e934a574df4e44d9cf5fde19171d0f8/components/board/guition_boards/esp32_8048s070"
   },
   {
     "id": "Waveshare ESP32-S3-Touch-LCD-4.3",
     "name": "Waveshare ESP32-S3-Touch-LCD-4.3 (reference only)",
-    "folder": null
+    "folder": null,
+    "documentation": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3/Resources-And-Documents"
   },
   {
     "id": "Waveshare ESP32-S3-Touch-LCD-7",
     "name": "Waveshare ESP32-S3-Touch-LCD-7 (reference only)",
-    "folder": null
+    "folder": null,
+    "documentation": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Resources-And-Documents"
   },
   {
     "id": "MaTouch7-800x480",
-    "name": "Makerfabs MaTouch 7 · 800x480 (reference only)",
-    "folder": null
+    "name": "Makerfabs MaTouch 7 Â· 800x480 (reference only)",
+    "folder": null,
+    "documentation": "https://wiki.makerfabs.com/MaTouch_ESP32_S3_7_Paralle_%20TFT_with_Touch.html"
   },
   {
     "id": "MaTouch7-1024x600",
-    "name": "Makerfabs MaTouch 7 · 1024x600 (reference only)",
-    "folder": null
+    "name": "Makerfabs MaTouch 7 Â· 1024x600 (reference only)",
+    "folder": null,
+    "documentation": "https://wiki.makerfabs.com/MaTouch_ESP32_S3_7_Paralle_%20TFT_with_Touch.html"
   }
 ]

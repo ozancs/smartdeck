@@ -469,6 +469,7 @@
     "installFirmware": "Instalar Firmware"
   },
   "firmware": {
+    "boardDocs": "Documentación de la placa",
     "title": "Instalar Firmware",
     "selectModel": "1. Seleccionar Modelo de Pantalla",
     "selectPort": "2. Seleccionar Puerto COM",
