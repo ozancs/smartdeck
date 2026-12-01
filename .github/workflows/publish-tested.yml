@@ -1,0 +1,64 @@
+name: Publish tested desktop packages
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Build SmartDeck run ID
+        required: true
+  push:
+    paths: ['.github/workflows/publish-tested.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish tested]'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN: ${{ inputs.run || '46620070474' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify build provenance and wait for both platform checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          metadata=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN")
+          jq -e '.path == ".github/workflows/firmware.yml" and .head_branch == "main" and .event == "push"' <<< "$metadata"
+          built=$(jq -r '.head_sha' <<< "$metadata")
+          git merge-base --is-ancestor "$built" "$GITHUB_SHA"
+          git diff --exit-code "$built" "$GITHUB_SHA" -- desktop JC8048W550/Arduino tools .github/workflows/firmware.yml
+          for attempt in {1..60}; do
+            jobs=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN/jobs")
+            if jq -e '[.jobs[] | select(.name == "windows" or .name == "mac") | .conclusion] | sort == ["success","success"]' <<< "$jobs"; then exit 0; fi
+            if jq -e 'any(.jobs[]; (.name == "firmware" or .name == "windows" or .name == "mac") and (.conclusion == "failure" or .conclusion == "cancelled"))' <<< "$jobs"; then exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - name: Publish the verified packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(jq -r '.version' desktop/package.json)
+          tag="v$version"
+          gh run download "$BUILD_RUN" -n SmartDeck-Windows-x64 -D publish
+          gh run download "$BUILD_RUN" -n SmartDeck-macOS-arm64 -D publish
+          test -s publish/latest.yml
+          ls publish/*.exe publish/*.dmg
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.dmg$'
+            gh release view "$tag" --json assets --jq '.assets[].name' | grep -q '\.exe$'
+            exit 0
+          fi
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          gh release create "$tag" --verify-tag publish/* desktop/integrations/SmartDeck-Jog.jsx --title "SmartDeck $version" --notes 'Windows x64 and macOS Apple Silicon. Includes the optional After Effects timeline bridge, OBS controls and live status, encoder and device diagnostics, and ten firmware profiles. The Mac package is ad-hoc signed and not notarized. Physical hardware and application integrations still need hands-on testing.'
+
