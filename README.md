@@ -4,9 +4,12 @@
 
 Turn an ESP32 touchscreen and a rotary dial into a shortcut deck for your editing desk. Scrub a composition in After Effects, cut in Premiere Pro, or start an OBS recording from the same device. Build your layout in the desktop editor and send it to the deck over USB.
 
-**[Download SmartDeck for Windows x64 and Apple Silicon Macs](https://github.com/ozancs/smartdeck/releases/latest)**
+<p>
+  <a href="https://github.com/ozancs/smartdeck/releases/download/v2.6.4/Smart.Deck.Setup.2.6.4.exe"><img src="docs/download-windows.svg" alt="Download for Windows x64 (EXE)" width="204" height="52"></a>
+  <a href="https://github.com/ozancs/smartdeck/releases/download/v2.6.4/SmartDeck-2.6.4-macOS-arm64.dmg"><img src="docs/download-mac.svg" alt="Download for macOS Apple Silicon (DMG)" width="204" height="52"></a>
+</p>
 
-![SmartDeck editor showing the dial, icon keys and three studio pages](docs/editor.png)
+![SmartDeck editor with a rotary dial and eighteen application logos in a six-column, three-row grid](docs/editor.png)
 
 ## What you can do
 
