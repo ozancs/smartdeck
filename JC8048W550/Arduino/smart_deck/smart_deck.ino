@@ -4,6 +4,7 @@
  * */
 
 #include "config.h"
+#include "firmware_version.h"
 
 // Receiver MAC for ESP-NOW dongle mode
 uint8_t receiver_mac[] = RECEIVER_MAC;
@@ -2294,6 +2295,7 @@ void loop() {
 
       // --- Other Commands ---
       else if (command.equals("PING_DECK")) {
+        Serial.println("DECK_FW_VERSION:" SMARTDECK_FIRMWARE_VERSION);
         Serial.print("PONG_DECK:");
         Serial.println(DEVICE_NAME);
         update_activity();

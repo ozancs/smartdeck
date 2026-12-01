@@ -470,6 +470,8 @@
     "installFirmware": "安装固件"
   },
   "firmware": {
+    "outdated": "固件 {installed} → {latest}，可更新。",
+    "unversioned": "固件版本未知。可用版本：{latest}。",
     "boardDocs": "开发板资料",
     "title": "安装固件",
     "selectModel": "1. 选择屏幕型号",

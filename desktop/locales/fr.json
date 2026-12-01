@@ -470,6 +470,8 @@
     "installFirmware": "Installer le Firmware"
   },
   "firmware": {
+    "outdated": "Firmware {installed} → {latest}. Mise à jour disponible.",
+    "unversioned": "Version du firmware inconnue. Version disponible : {latest}.",
     "boardDocs": "Documentation de la carte",
     "title": "Installer le Firmware",
     "selectModel": "1. Choisir le Modèle d'Écran",

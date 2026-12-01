@@ -470,6 +470,8 @@
     "installFirmware": "ファームウェアをインストール"
   },
   "firmware": {
+    "outdated": "ファームウェア {installed} → {latest} に更新できます。",
+    "unversioned": "ファームウェアのバージョンは不明です。利用可能なバージョン：{latest}。",
     "boardDocs": "ボード資料",
     "title": "ファームウェアをインストール",
     "selectModel": "1. 画面モデルを選択",

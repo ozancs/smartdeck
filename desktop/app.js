@@ -88,6 +88,30 @@ let connectionState = ConnectionState.DISCONNECTED;
 // ============================================
 // AUTO-CONNECT FUNCTIONS
 // ============================================
+let connectedFirmwareVersion = null;
+
+function firmwareIsOlder(installed, bundled) {
+    const a = installed.split('.').map(Number);
+    const b = bundled.split('.').map(Number);
+    const index = a.findIndex((part, i) => part !== b[i]);
+    return index !== -1 && a[index] < b[index];
+}
+
+function updateFirmwareNotice(isConnected) {
+    const notice = el('#firmwareNotice');
+    notice.hidden = true;
+    notice.textContent = '';
+    if (!isConnected) {
+        connectedFirmwareVersion = null;
+        return;
+    }
+    const latest = window.electronAPI?.app.getBundledFirmwareVersion?.();
+    if (!latest || (connectedFirmwareVersion && !firmwareIsOlder(connectedFirmwareVersion, latest))) return;
+    notice.textContent = t(connectedFirmwareVersion ? 'firmware.outdated' : 'firmware.unversioned',
+        {installed: connectedFirmwareVersion, latest});
+    notice.hidden = false;
+}
+
 async function waitForPong(port, timeout) {
     let reader = null;
     let timeoutId = null;
@@ -97,6 +121,7 @@ async function waitForPong(port, timeout) {
         const decoder = new TextDecoder();
         let buffer = '';
         let found = false;
+        let version = null;
         
         // Set timeout to cancel reader
         timeoutId = setTimeout(() => {
@@ -115,7 +140,10 @@ async function waitForPong(port, timeout) {
             buffer = lines.pop() || '';
             
             for (const line of lines) {
+                const fw = /^DECK_FW_VERSION:(\d{1,9}\.\d{1,9}\.\d{1,9})$/.exec(line.trim());
+                if (fw) version = fw[1];
                 if (line.startsWith('PONG_DECK:')) {
+                    connectedFirmwareVersion = version;
                     connectedDeviceName = line.split(':')[1]?.trim() || 'Smart Deck';
                     found = true;
                     break;
@@ -8358,6 +8386,7 @@ function updateButtonVisuals(index) {
 
 
 function updateConnectionUI(isConnected, deviceName = "") {
+    updateFirmwareNotice(isConnected);
     const statusEl = el('#connStatus');
     const dotEl = el('#connectionDot');
     const uploadBtn = el('#uploadViaUsbBtn');

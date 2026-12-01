@@ -470,6 +470,8 @@
     "installFirmware": "Firmware Yükle"
   },
   "firmware": {
+    "outdated": "Firmware {installed} → {latest}. Güncelleme var.",
+    "unversioned": "Firmware sürümü bilinmiyor. Yüklenebilir sürüm: {latest}.",
     "boardDocs": "Kart dokümanı",
     "title": "Firmware Yükle",
     "selectModel": "1. Ekran Modelini Seçin",

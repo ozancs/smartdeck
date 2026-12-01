@@ -85,10 +85,26 @@ async function main() {
       serial.requestPort = async () => deck;
       await chooseDeckPort();
       if (connectedSerialPort !== deck) throw Error('Valid deck not connected');
+      const notice = document.getElementById('firmwareNotice');
+      const latest = app.getBundledFirmwareVersion();
+      if (!latest || notice.hidden || !notice.textContent.includes(latest)) throw Error('Legacy firmware notice missing');
       serial.dispatchEvent(new Event('disconnect'));
       if (connectedSerialPort !== deck) throw Error('Unrelated USB removal disconnected the deck');
       await chooseDeckPort();
-      if (connectedSerialPort || deck.readable) throw Error('Manual disconnect left the port open');
+      if (connectedSerialPort || deck.readable || !notice.hidden) throw Error('Disconnect did not clear firmware state');
+      for (const [version, older] of [['0.1.0',true],[latest,false],['99.10.0',false]]) {
+        deck.open = async function() {
+          this.readable = new ReadableStream({start(c){
+            const encode = text => new TextEncoder().encode(text + String.fromCharCode(13,10));
+            c.enqueue(encode('DECK_FW_VERSION:' + version)); c.enqueue(encode('PONG_DECK:Test Deck'));
+          }});
+          this.writable = new WritableStream();
+        };
+        await chooseDeckPort();
+        if (connectedSerialPort !== deck || notice.hidden === older || (older && !notice.textContent.includes(version)))
+          throw Error('Unexpected firmware notice for ' + version);
+        await chooseDeckPort();
+      }
       if (cfg.pageCount !== 3 || document.querySelectorAll('#grid img.icon-img[src^="data:"]').length !== 6)
         throw Error('Studio icon pages failed to load');
       if (![...document.querySelectorAll('.header-actions button')].every(b => b.querySelector('svg') && b.title && !b.textContent.trim()))

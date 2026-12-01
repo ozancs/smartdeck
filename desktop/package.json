@@ -1,6 +1,6 @@
 {
   "name": "smartdeck",
-  "version": "2.6.3",
+  "version": "2.6.4",
   "description": "Ozan's Smart Deck.",
   "main": "main.js",
   "scripts": {
@@ -81,6 +81,10 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "../JC8048W550/Arduino/smart_deck/firmware_version.h",
+        "to": "firmware_version.h"
       }
     ],
     "mac": {

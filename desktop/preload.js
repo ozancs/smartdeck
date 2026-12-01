@@ -49,6 +49,13 @@ try {
     },
 
     app: {
+      getBundledFirmwareVersion: () => {
+        const fs = require('fs');
+        const packaged = path.join(process.resourcesPath, 'firmware_version.h');
+        const header = fs.existsSync(packaged) ? packaged : path.join(__dirname, '../JC8048W550/Arduino/smart_deck/firmware_version.h');
+        const match = fs.readFileSync(header, 'utf8').match(/^#define SMARTDECK_FIRMWARE_VERSION "(\d+\.\d+\.\d+)"\r?$/m);
+        return match?.[1] || null;
+      },
       getVersion: () => ipcRenderer.invoke('app:getVersion'),
       // --- GÜNCELLEME İÇİN YENİ EKLENENLER ---
       onUpdateAvailable: (callback) => ipcRenderer.on('update_available', () => callback()),

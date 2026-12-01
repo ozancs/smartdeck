@@ -470,6 +470,8 @@
     "installFirmware": "Instalar Firmware"
   },
   "firmware": {
+    "outdated": "Firmware {installed} → {latest}. Actualización disponible.",
+    "unversioned": "Versión de firmware desconocida. Disponible: {latest}.",
     "boardDocs": "Documentación de la placa",
     "title": "Instalar Firmware",
     "selectModel": "1. Seleccionar Modelo de Pantalla",

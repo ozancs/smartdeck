@@ -22,7 +22,7 @@ Turn an ESP32 touchscreen and a rotary dial into a shortcut deck for your editin
 
 1. Install SmartDeck from the release above. On Windows, run the EXE. On an Apple Silicon Mac, open the DMG, drag Smart Deck to Applications and grant Accessibility permission for shortcuts. The Mac build is ad-hoc signed and has not been notarized by Apple.
 2. Connect the display over USB. For a new board, choose **Install Firmware**, select the exact display model and serial port, then flash it. Keep the device plugged in until flashing finishes.
-3. Click the plug icon beside the connection status and select the port for your SmartDeck. Click it again to disconnect. Other serial ports stay available for your tools.
+3. Click the plug icon beside the connection status and select the port for your SmartDeck. Click it again to disconnect. Other serial ports stay available for your tools. If the connected firmware is older or does not report its version, the connection bar shows the bundled version. Choose **Install Firmware** and select your exact display model to update.
 4. Open a starter page, configure a key and upload the layout over USB. If you already have a deck, **Presets → Add studio pages** appends the three starter pages to your existing layout.
 
 <details>

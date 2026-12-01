@@ -470,6 +470,8 @@
     "installFirmware": "Install Firmware"
   },
   "firmware": {
+    "outdated": "Firmware {installed} → {latest}. Update available.",
+    "unversioned": "Firmware version unknown. Update available: {latest}.",
     "boardDocs": "Board documentation",
     "title": "Install Firmware",
     "selectModel": "1. Select Screen Model",
