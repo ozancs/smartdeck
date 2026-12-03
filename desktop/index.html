@@ -19,6 +19,7 @@
     .main-header .header-actions button {width:36px;height:36px;padding:8px;display:inline-flex;align-items:center;justify-content:center}
     .main-header .header-actions svg {width:19px;height:19px;pointer-events:none}
   </style>
+<link rel="stylesheet" href="editor-layout.css">
 </head>
 
 <body>
@@ -1220,18 +1221,8 @@
     </div>
   </div>
 
-  <dialog id="studioPanel">
-    <form method="dialog"><button style="float:right">Close</button></form>
-    <h2>Studio</h2><h3>OBS Studio</h3>
-    <label>Local WebSocket port <input id="obsPort" type="number" min="1" max="65535" value="4455"></label>
-    <label>Password <input id="obsPassword" type="password" autocomplete="off"></label>
-    <p><button id="obsConnect">Connect</button> <button id="obsRecord" disabled>Toggle recording</button>
-    <button id="obsStream" disabled>Toggle streaming</button></p><output id="obsState">Disconnected</output>
-    <h3>Device diagnostics</h3><p>Tap a deck button or rotate the encoder to test input.</p>
-    <button id="diagRead">Read device</button> <button id="diagZero">Zero angle here</button>
-    <pre id="diagInfo"></pre><output id="diagInput"></output>
-  </dialog>
-  <script src="starter-deck.js"></script><script src="studio.js"></script><script src="app.js"></script>
+  <dialog id="studioPanel" aria-labelledby="studioHeading"><div class="studio-head"><h2 id="studioHeading">Studio</h2><form method="dialog"><button aria-label="Close Studio">Close</button></form></div><section class="studio-card"><header><h3>OBS Studio</h3><output id="obsState" aria-live="polite">Disconnected</output></header><div class="studio-form"><label>Local WebSocket port<input id="obsPort" type="number" min="1" max="65535" value="4455"></label><label>Password<input id="obsPassword" type="password" autocomplete="off"></label><button id="obsConnect">Connect</button></div><div class="studio-actions"><button id="obsRecord" disabled>Toggle recording</button><button id="obsStream" disabled>Toggle streaming</button></div></section><section class="studio-card"><header><h3>Device diagnostics</h3></header><pre id="diagInfo"></pre><p>Connect your deck to read its status and test the jog wheel.</p><div class="studio-actions"><button id="diagRead">Read device</button><button id="diagZero">Set zero angle</button></div><output id="diagInput"></output></section></dialog>
+  <script src="starter-deck.js"></script><script src="studio.js"></script><script src="preset-icons.js"></script><script src="app.js"></script><script src="editor-layout.js"></script>
 
 </body>
 

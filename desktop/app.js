@@ -501,6 +501,29 @@ if (window.electronAPI) {
 
 const TOGGLE_PRESETS = getPlatformTogglePresets();
 
+function runDeckCommand(command) {
+    if (/mac/i.test(navigator.platform)) {
+        const match = command.trim().match(/^(?:"[^"]*[/\\]nircmd(?:c)?\.exe"|nircmd(?:c)?(?:\.exe)?)\s+(.+)$/i);
+        if (match) {
+            const args = match[1].trim().toLowerCase();
+            const mute = {'mutesysvolume 0': 'false', 'mutesysvolume 1': 'true', 'mutesysvolume 2': 'not (output muted of (get volume settings))'};
+            const volume = /^(set|change)sysvolume (-?\d+)$/.exec(args);
+            if (Object.hasOwn(mute, args)) {
+                command = "osascript -e 'set volume output muted " + mute[args] + "'";
+            } else if (volume) {
+                const percent = Math.round(Number(volume[2]) * 100 / 65535);
+                const level = volume[1] === 'set' ? String(Math.max(0, Math.min(100, percent))) : '((output volume of (get volume settings)) + (' + percent + '))';
+                command = "osascript -e 'set volume output volume " + level + "'";
+            } else {
+                const error = 'This Windows NirCmd action needs a macOS shortcut or script.';
+                showToast(error, 'warning');
+                return Promise.resolve({success: false, error});
+            }
+        }
+    }
+    return window.electronAPI.system.runCommand(command);
+}
+
 function getPlatformTogglePresets() {
     const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
     const isLinux = navigator.platform.toUpperCase().indexOf('LINUX') >= 0;
@@ -540,8 +563,8 @@ function getPlatformTogglePresets() {
         // Windows
         return [
             { name: "--- System Audio ---", val: "" },
-            { name: "System Unmute", val: "nircmd.exe mutesysvolume 1" },
-            { name: "System Mute", val: "nircmd.exe mutesysvolume 0" },
+            { name: "System Mute", val: "nircmd.exe mutesysvolume 1" },
+            { name: "System Unmute", val: "nircmd.exe mutesysvolume 0" },
 
             { name: "--- Application Audio ---", val: "" },
             { name: "Chrome: Mute", val: "nircmd.exe muteappvolume chrome.exe 1" },
@@ -1688,7 +1711,7 @@ function getPlatformScriptPresets() {
                 "Kill Spotify": "pkill -f 'Spotify'",
                 "Kill Discord": "pkill -f 'Discord'",
                 "Kill Slack": "pkill -f 'Slack'",
-                "Force Quit App": "osascript -e 'tell application \"System Events\" to keystroke \"q\" using {command down, option down}'"
+                "Force Quit Applications": "osascript -e 'tell application \"System Events\" to key code 53 using {command down, option down}'"
             },
             "System Tools": {
                 "Open Finder": "open -a Finder",
@@ -1914,7 +1937,7 @@ function executeButtonAction(pageIdx, btnIdx) {
                 let finalCmd = cmd.replace(/nircmd(\.exe)?/gi, nircmdPath);
 
                 if (window.electronAPI.system && window.electronAPI.system.runCommand) {
-                    window.electronAPI.system.runCommand(finalCmd)
+                    runDeckCommand(finalCmd)
                         .catch(err => {
                             console.error("Toggle Script Exec Error:", err);
                         });
@@ -1980,7 +2003,7 @@ function executeButtonAction(pageIdx, btnIdx) {
 
         // Run via main.js
         if (window.electronAPI.system && window.electronAPI.system.runCommand) {
-            window.electronAPI.system.runCommand(cmd)
+            runDeckCommand(cmd)
                 .then(res => {
                     if (res && res.success === false) {
                         console.warn("Script run error:", res.error);
@@ -2968,7 +2991,7 @@ async function searchOnlineInline(query, resultsEl, inputEl, callback) {
 
     try {
         const limit = 30;
-        const resp = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=${limit}`);
+        const resp = await searchIconCatalog(query, limit);
         if (resp.ok) {
             const data = await resp.json();
             resultsEl.innerHTML = '';
@@ -3205,7 +3228,17 @@ const DEVICE_PROFILES = {
 
 
 // NEW: Central function to find icon URL
+function bundledPresetIcon(name) {
+    const path = presetIconPaths[name];
+    if (typeof path !== 'string') return null;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">' + path.replaceAll('currentColor', 'white') + '</svg>';
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+}
 function getIconUrl(name) {
+    if (name?.startsWith('online:mdi:')) {
+        const local = bundledPresetIcon(name.slice(11));
+        if (local) return local;
+    }
     if (!name) return null;
 
     // 0) If already full URL or data/file URL, do not touch
@@ -3245,7 +3278,24 @@ function getIconUrl(name) {
 
 
 // NEW: Smart function creating preview URL based on icon set
+async function searchIconCatalog(query, limit) {
+    const local = Object.keys(presetIconPaths).filter(name => name.includes(query.toLowerCase())).map(name => 'mdi:' + name);
+    try {
+        const response = await fetch('https://api.iconify.design/search?query=' + encodeURIComponent(query) + '&limit=' + limit, {signal: AbortSignal.timeout(3500)});
+        if (response.ok) {
+            const {icons = []} = await response.json();
+            return Response.json({icons: [...new Set([...local, ...icons])].slice(0, limit)});
+        }
+    } catch (error) {
+        if (!local.length) console.warn('Online icon search unavailable', error);
+    }
+    return Response.json({icons: local.slice(0, limit)});
+}
 function getSmartPreviewUrl(iconStr) {
+    if (iconStr.startsWith('mdi:')) {
+        const local = bundledPresetIcon(iconStr.slice(4));
+        if (local) return local;
+    }
     const [set, ...rest] = iconStr.split(':');
     const name = rest.join('-');
 
@@ -4579,7 +4629,7 @@ async function executeKnobCommand(action, direction) {
                 const change = (action === 'VOL_UP') ? 2500 : -2500;
                 cmd = `${nircmdPath} changesysvolume ${change}`;
             }
-            window.electronAPI.system.runCommand(cmd);
+            runDeckCommand(cmd);
         } else {
             window.electronAPI.robot.keyTap(action === 'VOL_UP' ? 'audio_vol_up' : 'audio_vol_down');
         }
@@ -4632,13 +4682,13 @@ async function executeKnobCommand(action, direction) {
                     window.electronAPI.robot.keyToggle(mod, 'down');
                 }
                 await new Promise(r => setTimeout(r, 50));
-                await window.electronAPI.system.runCommand(`${nircmdPath} sendmouse wheel ${wheelAmount}`);
+                await runDeckCommand(`${nircmdPath} sendmouse wheel ${wheelAmount}`);
                 await new Promise(r => setTimeout(r, 50));
                 for (const mod of modifiers) {
                     window.electronAPI.robot.keyToggle(mod, 'up');
                 }
             } else {
-                await window.electronAPI.system.runCommand(`${nircmdPath} sendmouse wheel ${wheelAmount}`);
+                await runDeckCommand(`${nircmdPath} sendmouse wheel ${wheelAmount}`);
             }
         }
         return;
@@ -4664,12 +4714,12 @@ async function executeKnobCommand(action, direction) {
     if (isScript) {
         let finalCmd = action;
         if (finalCmd.toLowerCase().includes("nircmd")) {
-            finalCmd = finalCmd.replace(/nircmd(\.exe)?/gi, nircmdPath);
+            finalCmd = finalCmd.replace(/nircmd(\.exe)?/gi, () => '"' + ASSETS_PATH + '/nircmd.exe"');
         }
         // Scriptin bitmesini BEKLE (await)
         // Böylece script bitene kadar yeni knob hareketi gelirse yoksayılır.
         // Bu, "hayalet basışları" engelleyen kısımdır.
-        await window.electronAPI.system.runCommand(finalCmd);
+        await runDeckCommand(finalCmd);
     } else {
         // Klavye Kısayolu (RobotJS)
         // RobotJS senkrondur ama biz yine de minik bir gecikme koyup
@@ -7428,44 +7478,7 @@ function parseAndExecuteKeyCombo(combo) {
     // 0. Scroll Commands with optional modifiers (e.g., ALT+SCROLL_DOWN, CTRL+SCROLL_UP)
     const upperCombo = cleanCombo.toUpperCase();
     if (upperCombo.includes('SCROLL_UP') || upperCombo.includes('SCROLL_DOWN')) {
-        const isScrollUp = upperCombo.includes('SCROLL_UP');
-
-        // Check for modifiers before SCROLL
-        const parts = cleanCombo.split('+').map(k => k.trim());
-        const modifierMap = {
-            'CTRL': 'control', 'ALT': 'alt', 'SHIFT': 'shift', 'WIN': 'command', 'GUI': 'command'
-        };
-
-        let modifiers = [];
-        for (let i = 0; i < parts.length - 1; i++) {
-            const partUpper = parts[i].toUpperCase();
-            if (modifierMap[partUpper]) {
-                modifiers.push(modifierMap[partUpper]);
-            }
-        }
-
-        // Use NirCmd for scroll (better compatibility with Adobe apps)
-        const nircmdPath = `"${ASSETS_PATH}/nircmd.exe"`;
-        const wheelAmount = isScrollUp ? 120 : -120;
-
-        if (modifiers.length > 0) {
-            // Hold modifier with RobotJS, scroll with NirCmd
-            (async () => {
-                for (const mod of modifiers) {
-                    window.electronAPI.robot.keyToggle(mod, 'down');
-                }
-                await new Promise(r => setTimeout(r, 50));
-                await window.electronAPI.system.runCommand(`${nircmdPath} sendmouse wheel ${wheelAmount}`);
-                await new Promise(r => setTimeout(r, 50));
-                for (const mod of modifiers) {
-                    window.electronAPI.robot.keyToggle(mod, 'up');
-                }
-            })();
-        } else {
-            // Plain scroll with NirCmd
-            window.electronAPI.system.runCommand(`${nircmdPath} sendmouse wheel ${wheelAmount}`);
-        }
-        return;
+        return executeKnobCommand(cleanCombo);
     }
 
     // 1. Media Keys & Special Commands
@@ -8092,7 +8105,7 @@ async function searchOnlineIcons(query) {
 
     try {
         const limit = 100;
-        const resp = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=${limit}`);
+        const resp = await searchIconCatalog(query, limit);
         if (!resp.ok) throw new Error('Search failed');
         const data = await resp.json();
 
@@ -10786,7 +10799,7 @@ async function executeSingleMultiAction(action) {
                 // Replace nircmd.exe with full path from assets
                 const nircmdPath = `"${ASSETS_PATH}/nircmd.exe"`;
                 cmd = cmd.replace(/nircmd(\.exe)?/gi, nircmdPath);
-                await window.electronAPI.system.runCommand(cmd);
+                await runDeckCommand(cmd);
             }
             break;
             
