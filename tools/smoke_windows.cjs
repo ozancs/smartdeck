@@ -121,6 +121,14 @@ async function main() {
     })()`;
     const result = await evaluate(expression);
     const catalogPath = path.resolve(path.dirname(exe), process.platform === 'darwin' ? '../Resources' : 'resources', 'assets', 'firmware');
+    const resources = path.resolve(catalogPath, '..');
+    const {execFileSync} = require('node:child_process');
+    if (process.platform === 'win32') {
+      execFileSync(path.join(resources, 'nircmd.exe'), ['wait', '1'], {timeout: 10000});
+    } else if (process.platform === 'darwin') {
+      execFileSync('/usr/bin/osascript', ['-e', 'get volume settings'], {timeout: 10000});
+      execFileSync(path.join(resources, 'tools', 'esptool'), ['version'], {timeout: 30000});
+    }
     const catalog = JSON.parse(fs.readFileSync(path.join(catalogPath, 'boards.json')));
     assert.equal(result.version, require('../desktop/package.json').version);
     assert.equal(result.ports, true);

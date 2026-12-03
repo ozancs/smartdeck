@@ -951,7 +951,7 @@ if (!gotTheLock) return;
       responseHeaders: {
         ...details.responseHeaders,
         'Content-Security-Policy': [
-"default-src 'self' data: blob: https://api.iconify.design https://api.github.com https://geocoding-api.open-meteo.com https://api.open-meteo.com; img-src 'self' data: blob: file: https://api.iconify.design; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' file: data: blob:"
+"default-src 'self' data: blob: https://api.iconify.design https://api.github.com https://geocoding-api.open-meteo.com https://api.open-meteo.com; connect-src 'self' https://api.iconify.design https://api.github.com https://geocoding-api.open-meteo.com https://api.open-meteo.com ws://127.0.0.1:*; img-src 'self' data: blob: file: https://api.iconify.design; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' file: data: blob:"
         ]
       }
     });

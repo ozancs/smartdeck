@@ -1929,7 +1929,7 @@ function executeButtonAction(pageIdx, btnIdx) {
         if (actionToRun) {
             const cmd = actionToRun.trim();
             // Is it a command containing Nircmd or .exe, or a keyboard shortcut?
-            const isScript = cmd.toLowerCase().includes("nircmd") || cmd.toLowerCase().includes(".exe") || (cmd.includes(" ") && !cmd.includes("+"));
+            const isScript = /^osascript\s/i.test(cmd) || cmd.toLowerCase().includes("nircmd") || cmd.toLowerCase().includes(".exe") || (cmd.includes(" ") && !cmd.includes("+"));
 
             if (isScript) {
                 // --- FIX: runCommand USED ---
@@ -4644,7 +4644,8 @@ async function executeKnobCommand(action, direction) {
         // Check for modifiers before SCROLL
         const parts = action.split('+').map(k => k.trim());
         const modifierMap = {
-            'CTRL': 'control', 'ALT': 'alt', 'SHIFT': 'shift', 'WIN': 'command', 'GUI': 'command'
+            'CTRL': 'control', 'CONTROL': 'control', 'ALT': 'alt', 'OPT': 'alt', 'OPTION': 'alt',
+            'SHIFT': 'shift', 'WIN': 'command', 'GUI': 'command', 'CMD': 'command', 'COMMAND': 'command'
         };
 
         let modifiers = [];
@@ -4709,7 +4710,7 @@ async function executeKnobCommand(action, direction) {
     }
 
     // --- GENEL KLAVYE VE SCRIPTLER ---
-    const isScript = action.toLowerCase().includes("nircmd") || action.toLowerCase().includes(".exe") || (action.includes(" ") && !action.includes("+"));
+    const isScript = /^osascript\s/i.test(action) || action.toLowerCase().includes("nircmd") || action.toLowerCase().includes(".exe") || (action.includes(" ") && !action.includes("+"));
 
     if (isScript) {
         let finalCmd = action;
@@ -7498,7 +7499,8 @@ function parseAndExecuteKeyCombo(combo) {
     const parts = cleanCombo.split('+').map(k => k.trim());
 
     const modifierMap = {
-        'CTRL': 'control', 'ALT': 'alt', 'SHIFT': 'shift', 'WIN': 'command', 'GUI': 'command'
+        'CTRL': 'control', 'CONTROL': 'control', 'ALT': 'alt', 'OPT': 'alt', 'OPTION': 'alt',
+            'SHIFT': 'shift', 'WIN': 'command', 'GUI': 'command', 'CMD': 'command', 'COMMAND': 'command'
     };
 
     let modifiers = [];
@@ -7583,7 +7585,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (window.electronAPI && window.electronAPI.app) {
         const ver = await window.electronAPI.app.getVersion();
         const verText = document.querySelector('.app-version-text');
-        if (verText) verText.textContent = `Smart Deck v${ver}`;
+        if (verText) verText.textContent = `SmartDeck v${ver}`;
     }
     const knobBtn = document.getElementById('knobTriggerBtn');
     if (knobBtn) knobBtn.addEventListener('click', openKnobSettings);
@@ -10749,11 +10751,11 @@ async function executeSingleMultiAction(action) {
                 let key = '';
                 
                 for (const part of parts) {
-                    if (['CTRL', 'CONTROL', 'ALT', 'SHIFT', 'COMMAND', 'WIN'].includes(part)) {
+                    if (['CTRL', 'CONTROL', 'ALT', 'OPT', 'OPTION', 'SHIFT', 'COMMAND', 'CMD', 'GUI', 'WIN'].includes(part)) {
                         if (part === 'CTRL' || part === 'CONTROL') modifiers.push('control');
-                        else if (part === 'ALT') modifiers.push('alt');
+                        else if (['ALT', 'OPT', 'OPTION'].includes(part)) modifiers.push('alt');
                         else if (part === 'SHIFT') modifiers.push('shift');
-                        else if (part === 'WIN' || part === 'COMMAND') modifiers.push('command');
+                        else if (['WIN', 'GUI', 'CMD', 'COMMAND'].includes(part)) modifiers.push('command');
                     } else {
                         key = part.toLowerCase();
                     }

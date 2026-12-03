@@ -24,9 +24,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          baseline=46f1114fe406b57a808809aa79065d9cb0f80225
+          baseline=608e74b4da5c80707fc741f8e61e8848ce6568f1
           if git diff --quiet "$baseline" HEAD -- JC8048W550/Arduino tools/build_firmware.py desktop/assets/firmware/boards.json &&
-             gh run download 46614894239 -n SmartDeck-firmware -D "$RUNNER_TEMP/catalog"; then
+             gh run download 46633646065 -n SmartDeck-firmware -D "$RUNNER_TEMP/catalog"; then
             cp -a "$RUNNER_TEMP/catalog/." desktop/assets/firmware/
             echo "restored=true" >> "$GITHUB_OUTPUT"
           fi
@@ -139,10 +139,10 @@ jobs:
           mkdir "$stage"
           ditto "$app" "$stage/Smart Deck.app"
           ln -s /Applications "$stage/Applications"
-          hdiutil create -quiet -volname SmartDeck -srcfolder "$stage" -format UDZO dist/SmartDeck-2.6.5-macOS-arm64.dmg
+          hdiutil create -quiet -volname SmartDeck -srcfolder "$stage" -format UDZO dist/SmartDeck-2.6.6-macOS-arm64.dmg
           for delay in 3 5 10 20 30; do
             sleep "$delay"
-            if hdiutil verify dist/SmartDeck-2.6.5-macOS-arm64.dmg; then exit 0; fi
+            if hdiutil verify dist/SmartDeck-2.6.6-macOS-arm64.dmg; then exit 0; fi
           done
           exit 1
       - name: Launch packaged editor and check firmware
@@ -153,7 +153,7 @@ jobs:
           path: desktop/dist/*.dmg
           if-no-files-found: error
   release:
-    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v2.6.5]')
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v2.6.6]')
     needs: [windows, mac]
     runs-on: ubuntu-latest
     permissions:
@@ -175,6 +175,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          git -C source tag v2.6.5 "$GITHUB_SHA"
-          git -C source push origin refs/tags/v2.6.5
-          gh release create v2.6.5 --verify-tag source/desktop/integrations/SmartDeck-Jog.jsx publish/* --target "$GITHUB_SHA" --title 'SmartDeck 2.6.5' --notes 'Updated deck editor, Studio, Settings and offline preset icons. Fixed scroll shortcuts on macOS and Windows mute presets. Includes Windows x64 and ad-hoc signed, unnotarized macOS Apple Silicon packages.'
+          git -C source tag v2.6.6 "$GITHUB_SHA"
+          git -C source push origin refs/tags/v2.6.6
+          gh release create v2.6.6 --verify-tag source/desktop/integrations/SmartDeck-Jog.jsx publish/* --target "$GITHUB_SHA" --title 'SmartDeck 2.6.6' --notes 'Updated deck editor, Studio, Settings and offline preset icons. Fixed scroll shortcuts on macOS and Windows mute presets. Includes Windows x64 and ad-hoc signed, unnotarized macOS Apple Silicon packages.'
