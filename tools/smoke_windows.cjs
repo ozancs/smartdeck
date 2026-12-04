@@ -113,6 +113,18 @@ async function main() {
       document.getElementById('addStudioPages').click();
       if (cfg.pageCount !== 6 || JSON.stringify(cfg.pages.slice(0,3)) !== previous)
         throw Error('Appending studio pages modified existing buttons');
+      // Importing a preset must leave both a live layout and its distinct backup intact.
+      const keys = [CONFIG_STORAGE_KEY, CONFIG_STORAGE_KEY + '_backup', CONFIG_STORAGE_KEY + '_timestamp'];
+      const snapshot = () => JSON.stringify([cfg, currentPage, ...keys.map(key => localStorage.getItem(key))]);
+      localStorage.setItem(keys[1], JSON.stringify({pages:[[]], deviceName:'Previous backup'}));
+      const beforeImport = snapshot();
+      const originalAlert = window.alert;
+      let warning = '';
+      try {
+        window.alert = message => { warning = message; };
+        await importSettingsFile(new File([JSON.stringify({meta:{name:'Premiere'}, buttons:[{type:'key',combo:'C'}]})], 'premiere.json'));
+        if (!warning.includes('Presets') || snapshot() !== beforeImport) throw Error('Preset import changed the layout or backup');
+      } finally { window.alert = originalAlert; }
       await app.scanPlugins();
       await app.scanPlugins();
       const boards = await app.getFirmwareList();

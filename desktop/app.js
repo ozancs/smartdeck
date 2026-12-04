@@ -5882,45 +5882,45 @@ function exportSettings() {
     a.href = URL.createObjectURL(blob); a.download = 'deck_settings.json'; a.click(); URL.revokeObjectURL(a.href);
 }
 
+function parseSettingsBackup(text) {
+    const data = JSON.parse(text);
+    const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    if (record(data) && Array.isArray(data.buttons)) {
+        throw new Error('This is a button preset. Use Presets → Open Folder, then refresh the preset list.');
+    }
+    if (!record(data) || !Array.isArray(data.pages) || !data.pages.length ||
+        !data.pages.every(page => Array.isArray(page) && page.every(button => button === null ||
+            (record(button) && ['icon', 'label', 'type'].every(key => button[key] == null || typeof button[key] === 'string'))))) {
+        throw new Error('Choose a SmartDeck backup created with Export Settings.');
+    }
+    if (data.pageCount != null && Number(data.pageCount) !== data.pages.length) {
+        throw new Error('The page count does not match the pages in this backup.');
+    }
+    if (data.grid != null && (!record(data.grid) || !['rows', 'cols'].every(key =>
+        Number.isSafeInteger(Number(data.grid[key])) && Number(data.grid[key]) > 0))) {
+        throw new Error('The backup contains an invalid grid.');
+    }
+    for (const key of ['theme', 'device', 'knob', 'deviceSettings', 'appSettings', 'weather']) {
+        if (data[key] != null && !record(data[key])) throw new Error('Invalid settings section: ' + key);
+    }
+    data.pageCount = data.pages.length;
+    return data;
+}
+
 async function importSettingsFile(file) {
-    const fr = new FileReader();
-    fr.onload = async () => {
-        try {
-            const importedCfgString = fr.result;
-
-            // 1. Validate JSON
-            try { JSON.parse(importedCfgString); }
-            catch (e) { throw new Error("Invalid JSON file format."); }
-
-            // 2. Save to LocalStorage and load
-            localStorage.setItem(CONFIG_STORAGE_KEY, importedCfgString);
-            cfg = loadConfig();
-
-            // --- FIX HERE ---
-            // Always go to page 1 (index 0) after import
-            currentPage = 0;
-            cfg.currentPage = 0; // Apply to config too
-            // -----------------------
-
-            // 3. Update UI
-            applyDeviceProfile(cfg.device.resolution); // Also calls drawGrid
-            applyTheme();
-
-            // Force update page bar and grid (applyDeviceProfile might not be enough sometimes)
-            renderPageBar();
-            drawGrid();
-
-            updateIconStatusIndicator();
-            //alert("Settings imported successfully!"); 
-
-        } catch (e) {
-            console.error("Error importing settings:", e);
-            alert(`Could not process file: ${e.message}`);
-        }
-        // Clear input
+    try {
+        const backup = parseSettingsBackup(await file.text());
+        backup.currentPage = 0;
+        cfg = ensureDefaults(backup);
+        applyDeviceProfile(cfg.device.resolution);
+        applyTheme();
+        updateIconStatusIndicator();
+    } catch (error) {
+        console.error('Error importing settings:', error);
+        alert(error.message);
+    } finally {
         el('#importFile').value = '';
-    };
-    fr.readAsText(file);
+    }
 }
 
 // Find generateEspFiles function in app.js and replace with this:
